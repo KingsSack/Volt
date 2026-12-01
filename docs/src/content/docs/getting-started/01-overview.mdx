@@ -39,7 +39,7 @@ val scoreSample = voltAction {
     +outtake.drop()
     parallel {
         +lift.toHome()
-        +drivetrain.path { lineTo(Pose(20.0, 20.0, 0.0)) }
+        +drivetrain.followPath(line(initialPose, end).constant(end))
     }
 }
 ```
