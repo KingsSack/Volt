@@ -55,8 +55,6 @@ open class CRServoAttachment(
      */
     fun start(power: Power): Action = action {
         init { setPower(power) }
-
-        loop { true }
     }
 
     /** @see start */
