@@ -134,9 +134,7 @@ public class MyRobot extends Robot {
 ### 3. Adding [Attachments](../02-attachments)
 
 In Volt, subsystems like an intake mechanism, shooter,
-or arm are called [Attachments](../02-attachments). The `Robot` class is designed to manage these attachments automatically.
-
-To add [Attachments](../02-attachments), use the provided `attachment` builder function.
+or arm are called [Attachments](../02-attachments). The `Robot` class registers and handles these [Attachments](../02-attachments) automatically.
 
 Let's add an attachment to control our `DcMotor`:
 
@@ -151,7 +149,7 @@ class MyRobot(hardwareMap: HardwareMap) : Robot(hardwareMap) {
     private val imu by imu("imu")
 
     // Attachments
-    val exampleAttachment = attachment { DcMotorAttachment("Example", motor1, 0.5, 1000) }
+    val exampleAttachment = DcMotorAttachment("Example", motor1, 0.5, 1000)
 }
 ```
 
@@ -159,7 +157,7 @@ class MyRobot(hardwareMap: HardwareMap) : Robot(hardwareMap) {
 
 <TabItem label="Java">
 
-```java {6-7} {13-21}
+```java {6-7} {13-20}
 public class MyRobot extends Robot {
     private final DcMotor motor1;
 
@@ -172,14 +170,14 @@ public class MyRobot extends Robot {
         super(hardwareMap);
         motor1 = hardwareMap.get(DcMotor.class, "m1");
         imu = hardwareMap.get(IMU.class, "imu");
-        exampleAttachment = attachment(() -> new DcMotorAttachment(
+        exampleAttachment = new DcMotorAttachment(
                 "Example",
                 motor1,
                 0.5,
                 1000,
                 0,
                 DcMotorSimple.Direction.FORWARD
-        ));
+        );
     }
 }
 ```
@@ -220,12 +218,12 @@ class MyRobot(hardwareMap: HardwareMap) : Robot(hardwareMap) {
 
     private val imu by imu("imu")
 
-    val exampleAttachment = attachment { DcMotorAttachment("Example", motor1, 0.5, 1000) }
+    val exampleAttachment = DcMotorAttachment("Example", motor1, 0.5, 1000)
 
     // Actions
     fun score() = voltAction {
         +exampleAttachment.goTo(0.6, 200)
-        +exampleAttachmentm.goTo(0.5, 0)
+        +exampleAttachment.goTo(0.5, 0)
     }
 }
 ```
@@ -234,7 +232,7 @@ class MyRobot(hardwareMap: HardwareMap) : Robot(hardwareMap) {
 
 <TabItem label="Java">
 
-```java {23-33}
+```java {22-29}
 public class MyRobot extends Robot {
     private final DcMotor motor1;
 
@@ -246,14 +244,14 @@ public class MyRobot extends Robot {
         super(hardwareMap);
         motor1 = hardwareMap.get(DcMotor.class, "m1");
         imu = hardwareMap.get(IMU.class, "imu");
-        exampleAttachment = attachment(() -> new DcMotorAttachment(
+        exampleAttachment = new DcMotorAttachment(
                 "Example",
                 motor1,
                 0.5,
                 1000,
                 0,
                 DcMotorSimple.Direction.FORWARD
-        ));
+        );
     }
 
     // Actions
@@ -289,7 +287,7 @@ class MyRobot(hardwareMap: HardwareMap) : Robot(hardwareMap) {
     private val motor1 by motor("m1")
     private val imu by imu("imu")
 
-    val exampleAttachment = attachment { DcMotorAttachment("Example", motor1, 0.5, 1000) }
+    val exampleAttachment = DcMotorAttachment("Example", motor1, 0.5, 1000)
 
     fun score() = voltAction {
         +exampleAttachment.goTo(0.6, 200)
@@ -325,14 +323,14 @@ public class MyRobot extends Robot {
         super(hardwareMap);
         motor1 = hardwareMap.get(DcMotor.class, "m1");
         imu = hardwareMap.get(IMU.class, "imu");
-        exampleAttachment = attachment(() -> new DcMotorAttachment(
+        exampleAttachment = new DcMotorAttachment(
                 "Example",
                 motor1,
                 0.5,
                 1000,
                 0,
                 DcMotorSimple.Direction.FORWARD
-        ));
+        );
     }
 
     public Action score() {
