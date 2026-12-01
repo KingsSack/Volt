@@ -6,21 +6,19 @@ import com.qualcomm.hardware.dfrobot.HuskyLens
 import com.qualcomm.hardware.rev.Rev2mDistanceSensor
 import com.qualcomm.hardware.rev.RevBlinkinLedDriver
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot
-import com.qualcomm.robotcore.hardware.AnalogInput
-import com.qualcomm.robotcore.hardware.CRServo
-import com.qualcomm.robotcore.hardware.DcMotor
-import com.qualcomm.robotcore.hardware.DcMotorEx
-import com.qualcomm.robotcore.hardware.HardwareMap
-import com.qualcomm.robotcore.hardware.IMU
-import com.qualcomm.robotcore.hardware.LED
-import com.qualcomm.robotcore.hardware.NormalizedColorSensor
-import com.qualcomm.robotcore.hardware.Servo
+import com.qualcomm.robotcore.hardware.*
 import dev.kingssack.volt.attachment.Attachment
 import dev.kingssack.volt.attachment.AttachmentState
 import dev.kingssack.volt.util.telemetry.ActionTracer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.firstinspires.ftc.robotcore.external.Telemetry
+import java.lang.reflect.Modifier
+
+/** Ignores automatic attachment registration. */
+@Target(AnnotationTarget.FIELD)
+@Retention(AnnotationRetention.RUNTIME)
+annotation class IgnoreAttachment
 
 /** Represents the state of a robot. */
 sealed interface RobotState {
@@ -41,18 +39,63 @@ open class Robot(
     private val _state = MutableStateFlow<RobotState>(RobotState.Initializing)
     val state = _state.asStateFlow()
 
-    internal val attachments = mutableListOf<Attachment>()
+    private var attachmentsDiscovered = false
+    private val _attachments = mutableSetOf<Attachment>()
+
+    internal val attachments: Set<Attachment>
+        get() {
+            if (!attachmentsDiscovered) {
+                attachmentsDiscovered = true
+                discoverAttachments()
+            }
+            return _attachments.toSet()
+        }
 
     init {
         tracer.clear()
     }
 
-    protected fun registerAttachment(attachment: Attachment) {
-        attachments.add(attachment)
+    private fun addAttachmentIfAbsent(attachment: Attachment) {
+        if (_attachments.none { it === attachment }) {
+            _attachments.add(attachment)
+        }
     }
 
-    protected fun <T : Attachment> attachment(factory: () -> T): T =
-        factory().also { registerAttachment(it) }
+    private fun discoverAttachments() {
+        var current: Class<*>? = this@Robot.javaClass
+        while (current != null && current != Robot::class.java) {
+            for (field in current.declaredFields) {
+                if (field.isSynthetic || Modifier.isStatic(field.modifiers)) continue
+                if (field.isAnnotationPresent(IgnoreAttachment::class.java)) continue
+                if (!Attachment::class.java.isAssignableFrom(field.type)) continue
+
+                field.isAccessible = true
+                val value = field.get(this@Robot) as? Attachment ?: continue
+                addAttachmentIfAbsent(value)
+            }
+            current = current.superclass
+        }
+    }
+
+    /**
+     * Registers an [attachment].
+     *
+     * @return the [attachment]
+     */
+    protected fun <T : Attachment> register(attachment: T) =
+        attachment.also(::addAttachmentIfAbsent)
+
+    /** Registers attachments. */
+    protected fun register(vararg toRegister: Attachment) {
+        toRegister.forEach(::register)
+    }
+
+    @Deprecated(
+        message = "Deprecated in favor of a simpler approach",
+        replaceWith = ReplaceWith("register()"),
+        level = DeprecationLevel.WARNING,
+    )
+    protected fun <T : Attachment> attachment(factory: () -> T): T = register(factory())
 
     /**
      * Helper function to create a motor property delegate.
@@ -190,7 +233,8 @@ open class Robot(
                 addLine()
 
                 if (attachment.isFaulted()) {
-                    _state.value = RobotState.Fault((attachment.state.value as AttachmentState.Fault).error)
+                    _state.value =
+                        RobotState.Fault((attachment.state.value as AttachmentState.Fault).error)
                     break
                 }
 
