@@ -18,6 +18,7 @@ buildscript {
             url "https://repo.dairy.foundation/releases"
         }
     }
+
     dependencies {
         classpath "dev.frozenmilk:Load:$min_sloth_version"
     }
@@ -139,7 +140,7 @@ dependencies {
 
     implementation platform("org.jetbrains.kotlin:kotlin-bom:2.4.20")
     implementation 'org.jetbrains.kotlin:kotlin-reflect'
-    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0'
 
     testImplementation 'org.junit.jupiter:junit-jupiter:6.1.3'
