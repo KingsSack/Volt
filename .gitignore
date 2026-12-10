@@ -82,3 +82,6 @@ lint/tmp/
 
 # Kotlin Lnaguage Server
 kls_database.db
+
+# Volt Flow Editor static files
+Volt/src/main/assets/public/
