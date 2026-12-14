@@ -1,15 +1,18 @@
 package dev.kingssack.volt.util.telemetry
 
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket
-import java.util.concurrent.ConcurrentHashMap
+import dev.kingssack.volt.core.ActionState
+import dev.kingssack.volt.core.VoltAction
 import org.firstinspires.ftc.robotcore.external.Telemetry
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 
 /** [ActionTracer] is a singleton object that traces the execution of actions. */
 object ActionTracer {
     private const val MAX_TRACE_SIZE = 100
-    private val trace = mutableListOf<TracedAction>()
-    private val running = ConcurrentHashMap.newKeySet<TracedAction>()
-    private val failed = ConcurrentHashMap.newKeySet<TracedAction>()
+    private val trace = CopyOnWriteArrayList<VoltAction>()
+    private val running = ConcurrentHashMap.newKeySet<VoltAction>()
+    private val failed = ConcurrentHashMap.newKeySet<Pair<VoltAction, String>>()
 
     /** Clears the action trace and running/failed actions. */
     fun clear() {
@@ -19,7 +22,7 @@ object ActionTracer {
     }
 
     /** Marks an action as running. */
-    context(action: TracedAction)
+    context(action: VoltAction)
     fun markRunning() {
         trace.add(action)
         if (trace.size > MAX_TRACE_SIZE) {
@@ -29,17 +32,36 @@ object ActionTracer {
         running.add(action)
     }
 
+    /** Marks an action as ended. */
+    context(action: VoltAction)
+    fun markEnded(endState: ActionState) {
+        when (endState) {
+            Completed -> markCompleted()
+            TimedOut -> markCanceled()
+            Interrupted -> markCanceled()
+            Canceled -> markCanceled()
+            is Failed -> markFailed(endState.error?.message ?: "Unknown error")
+            else -> {}
+        }
+    }
+
     /** Marks an action as completed. */
-    context(action: TracedAction)
+    context(action: VoltAction)
     fun markCompleted() {
         running.remove(action)
     }
 
-    /** Marks an action as failed. */
-    context(action: TracedAction)
-    fun markFailed() {
+    /** Marks an action as canceled. */
+    context(action: VoltAction)
+    fun markCanceled() {
         running.remove(action)
-        failed.add(action)
+    }
+
+    /** Marks an action as failed. */
+    context(action: VoltAction)
+    fun markFailed(error: String) {
+        running.remove(action)
+        failed.add(action to error)
     }
 
     /** Writes the action trace to the telemetry. */
@@ -50,9 +72,9 @@ object ActionTracer {
                 addLine("=== Failed Actions ===")
                 failed
                     .toList()
-                    .sortedBy { it.startTime }
-                    .forEachIndexed { i, action ->
-                        addData("[$i]", "${action.label} - ${action.error}")
+                    .sortedBy { it.first.started }
+                    .forEachIndexed { i, (action, error) ->
+                        addData("[$i]", "${action.name} - $error")
                     }
                 addLine()
             }
@@ -65,9 +87,9 @@ object ActionTracer {
             } else {
                 running
                     .toList()
-                    .sortedBy { it.startTime }
+                    .sortedBy { it.started }
                     .forEachIndexed { i, action ->
-                        addData("[$i]", "${action.label} (${action.elapsedMs}ms)")
+                        addData("[$i]", "${action.name} (${action.elapsed})")
                     }
             }
         }
@@ -76,7 +98,7 @@ object ActionTracer {
     context(packet: TelemetryPacket)
     fun writePacket() {
         trace.forEachIndexed { i, action ->
-            packet.put("action/$i/${action.label}", action.elapsedMs)
+            packet.put("action/$i/${action.name}", action.elapsed)
         }
     }
 }

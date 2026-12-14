@@ -1,6 +1,5 @@
 package dev.kingssack.volt.ai
 
-import com.acmerobotics.dashboard.FtcDashboard
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket
 import com.acmerobotics.roadrunner.Action
 import dev.kingssack.volt.opmode.VoltOpMode
@@ -46,8 +45,6 @@ abstract class AIOpMode<R : Robot>(private val serverPort: Int = 8081) : VoltOpM
             }
         }
     }
-
-    private val dash: FtcDashboard? = FtcDashboard.getInstance()
 
     private lateinit var registry: ActionRegistry
 

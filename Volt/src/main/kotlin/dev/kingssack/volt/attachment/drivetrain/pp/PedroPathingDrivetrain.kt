@@ -1,14 +1,12 @@
 package dev.kingssack.volt.attachment.drivetrain.pp
 
-import com.acmerobotics.roadrunner.Action
-import com.acmerobotics.roadrunner.InstantAction
 import com.acmerobotics.roadrunner.PoseVelocity2d
 import com.pedropathing.api.PoseFactory
 import com.pedropathing.follower.Follower
 import com.pedropathing.math.Pose
 import com.pedropathing.paths.Path
-import dev.kingssack.volt.annotations.VoltAction
 import dev.kingssack.volt.attachment.drivetrain.Drivetrain
+import dev.kingssack.volt.core.VoltAction
 import dev.kingssack.volt.util.Radians
 import dev.kingssack.volt.util.toDegrees
 import org.firstinspires.ftc.robotcore.external.Telemetry
@@ -46,12 +44,12 @@ abstract class PedroPathingDrivetrain(
      * @param path to follow
      * @return the action that follows the provided [path]
      */
-    @VoltAction(name = "Follow Path", description = "Follows the given path using PedroPathing")
-    fun followPath(path: Path): Action = Action {
-        if (follower.atParametricEnd()) follower.follow(path)
-        follower.update()
-        !follower.atParametricEnd()
-    }
+    fun followPath(path: Path): VoltAction =
+        action(name = "Follow path") {
+            init { follower.follow(path) }
+
+            until { follower.atParametricEnd() }
+        }
 
     /**
      * Holds the specified [holdPose] using PedroPathing. Completes instantly.
@@ -59,10 +57,10 @@ abstract class PedroPathingDrivetrain(
      * @param holdPose the pose to hold, defaults to the current pose
      * @return the action that holds the specified [holdPose]
      */
-    @VoltAction(name = "Hold Path", description = "Holds a pose using PedroPathing")
-    fun hold(holdPose: Pose = pose): Action = InstantAction {
-        follower.hold(holdPose)
-    }
+    fun hold(holdPose: Pose = pose): VoltAction =
+        action(name = "Hold pose") {
+            init { follower.hold(holdPose) }
+        }
 
     context(telemetry: Telemetry)
     override fun update() {

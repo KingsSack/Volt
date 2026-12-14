@@ -1,5 +1,6 @@
 package dev.kingssack.volt.opmode
 
+import com.acmerobotics.dashboard.FtcDashboard
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode
 import com.qualcomm.robotcore.eventloop.opmode.OpMode
 import com.qualcomm.robotcore.hardware.Gamepad
@@ -8,6 +9,7 @@ import dev.frozenmilk.sinister.Scanner.Companion.INDEPENDENT
 import dev.frozenmilk.sinister.sdk.opmodes.OpModeScanner
 import dev.frozenmilk.sinister.sdk.opmodes.OpModeScanner.RegistrationHelper
 import dev.frozenmilk.sinister.targeting.TeamCodeSearch
+import dev.kingssack.volt.core.ActionScheduler
 import dev.kingssack.volt.robot.Robot
 import dev.kingssack.volt.util.EventHandler
 import dev.kingssack.volt.util.VoltLogs
@@ -20,17 +22,19 @@ import java.lang.reflect.Modifier
 /**
  * Base class for Volt's OpModes
  *
- * @param R the type of robot
- * @property robot the robot instance
- * @property hardwareMap used to get hardware instances
- * @property telemetry used to log information to the driver station
- * @property gamepad1 used to get information from gamepad one
- * @property gamepad2 used to get information from gamepad two
- * @property blackboard used to share information across opmodes
+ * @param R the [robot] type
  */
 abstract class VoltOpMode<R : Robot> {
+    /** The robot instance. */
     protected abstract val robot: R
 
+    /** The dashboard instance to send telemetry to, or null to disable dashboard telemetry. */
+    protected val dash: FtcDashboard? = FtcDashboard.getInstance()
+
+    /** The action scheduler for scheduling and managing actions. */
+    protected val scheduler = ActionScheduler(dash)
+
+    /** The event handler for processing events and running actions. */
     protected val eventHandler = EventHandler()
 
     /** Code to run when the op mode begins. */
@@ -39,24 +43,40 @@ abstract class VoltOpMode<R : Robot> {
     }
 
     /** Code to run every loop while the op mode is active. */
-    open fun tick() =
-        context(telemetry) {
-            eventHandler()
-            robot.update()
-        }
+    open fun tick() {
+        // Handle events
+        context(scheduler) { eventHandler() }
+
+        // Handle actions
+        scheduler.tick()
+
+        // Handle robot
+        context(telemetry) { robot.update() }
+    }
 
     /** Optional code to run when the op mode ends. */
     open fun end() {}
 
-    val hardwareMap: HardwareMap = OpModeInfoHolder.hardwareMap!!
-    val telemetry: Telemetry = OpModeInfoHolder.telemetry!!
-    val gamepad1: Gamepad = OpModeInfoHolder.gamepad1!!
-    val gamepad2: Gamepad = OpModeInfoHolder.gamepad2!!
-    val blackboard: MutableMap<String, Any> = OpModeInfoHolder.blackboard!!
+    /** Used to get hardware instances. */
+    protected val hardwareMap: HardwareMap = OpModeInfoHolder.hardwareMap!!
 
-    fun opModeInInit() = OpModeInfoHolder.opModeInInit!!()
+    /** Used to display information on the driver station. */
+    protected val telemetry: Telemetry = OpModeInfoHolder.telemetry!!
 
-    fun opModeIsActive() = OpModeInfoHolder.isActiveFunction!!()
+    /** Used to get information from gamepad one. */
+    protected val gamepad1: Gamepad = OpModeInfoHolder.gamepad1!!
+
+    /** Used to get information from gamepad two. */
+    protected val gamepad2: Gamepad = OpModeInfoHolder.gamepad2!!
+
+    /** Used to share information across opmodes. */
+    protected val blackboard: MutableMap<String, Any> = OpModeInfoHolder.blackboard!!
+
+    /** Used to check if the opmode is currently in the init phase. */
+    protected fun opModeInInit() = OpModeInfoHolder.opModeInInit!!()
+
+    /** Used to check if the opmode is currently active. */
+    protected fun opModeIsActive() = OpModeInfoHolder.isActiveFunction!!()
 
     private object OpModeInfoHolder {
         var isActiveFunction: (() -> Boolean)? = null
