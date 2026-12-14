@@ -55,6 +55,11 @@ abstract class ManualMode<R : Robot>(private val params: ManualParams = ManualPa
         eventHandler.bind(this, block)
     }
 
+    /** Bind a [ManualEvent] to a [block]. */
+    protected infix fun ManualEvent<Unit>.then(block: VoltActionBuilder.() -> Unit) {
+        eventHandler.bind(this) { block() }
+    }
+
     /** Create a combo event with [buttons] */
     protected fun combo(vararg buttons: Button) = ManualEvent.Combo(buttons.toSet())
 

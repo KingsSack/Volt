@@ -30,7 +30,7 @@ abstract class AutonomousMode<R : Robot> : VoltOpMode<R>() {
                             .setFlavor(OpModeMeta.Flavor.AUTONOMOUS)
                             .setTransitionTarget(
                                 if (annotation.autoTransition == "") null
-                                else annotation.autoTransition
+                                else annotation.autoTransition,
                             )
                             .setSource(OpModeMeta.Source.EXTERNAL_LIBRARY)
                             .build(),
@@ -43,5 +43,10 @@ abstract class AutonomousMode<R : Robot> : VoltOpMode<R>() {
     /** Bind an [AutonomousEvent] to a [block]. */
     protected infix fun <P> AutonomousEvent<P>.then(block: VoltActionBuilder.(P) -> Unit) {
         eventHandler.bind(this, block)
+    }
+
+    /** Bind an [AutonomousEvent] to a [block]. */
+    protected infix fun AutonomousEvent<Unit>.then(block: VoltActionBuilder.() -> Unit) {
+        eventHandler.bind(this) { block() }
     }
 }

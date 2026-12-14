@@ -17,15 +17,15 @@ sealed interface Event<P> {
 
     sealed interface AutonomousEvent<P> : Event<P> {
         /** Triggers once when the event is first checked. */
-        data object Start : AutonomousEvent<Any> {
-            override val parameter: Any = Unit
+        data object Start : AutonomousEvent<Unit> {
+            override val parameter = Unit
 
             override fun shouldTrigger() = false
         }
 
         /** Triggers when [condition] becomes true. Only runs once. */
-        data class First(val condition: () -> Boolean) : AutonomousEvent<Any> {
-            override val parameter: Any = Unit
+        data class First(val condition: () -> Boolean) : AutonomousEvent<Unit> {
+            override val parameter = Unit
 
             private var triggered = false
 
@@ -39,8 +39,8 @@ sealed interface Event<P> {
         }
 
         /** Triggers when [condition] becomes true. */
-        data class When(val condition: () -> Boolean) : AutonomousEvent<Any> {
-            override val parameter: Any = Unit
+        data class When(val condition: () -> Boolean) : AutonomousEvent<Unit> {
+            override val parameter = Unit
 
             private var state = false
 
@@ -55,8 +55,8 @@ sealed interface Event<P> {
     }
 
     sealed interface ManualEvent<P> : Event<P> {
-        sealed interface ButtonEvent : ManualEvent<Any> {
-            override val parameter: Any
+        sealed interface ButtonEvent : ManualEvent<Unit> {
+            override val parameter
                 get() = Unit
 
             val button: Button
@@ -108,9 +108,8 @@ sealed interface Event<P> {
         }
 
         /** Triggers when all [buttons] are pressed simultaneously. */
-        data class Combo(val buttons: Set<Button>) : ManualEvent<Any> {
-            override val parameter: Any
-                get() = Unit
+        data class Combo(val buttons: Set<Button>) : ManualEvent<Unit> {
+            override val parameter = Unit
 
             override fun shouldTrigger() =
                 buttons.all { it.handler.pressed } && buttons.any { it.handler.tappedThisTick }
