@@ -4,11 +4,20 @@ import com.qualcomm.robotcore.hardware.Servo
 
 @JvmInline value class Inches(val value: Double)
 
+val Double.inches: Inches
+    get() = Inches(this)
+
 @JvmInline value class Radians(val value: Double)
+
+val Double.radians: Radians
+    get() = Radians(this)
 
 fun Radians.toDegrees(): Degrees = Degrees(Math.toDegrees(this.value))
 
 @JvmInline value class Degrees(val value: Double)
+
+val Double.degrees: Degrees
+    get() = Degrees(this)
 
 fun Degrees.toRadians(): Radians = Radians(Math.toRadians(this.value))
 
@@ -19,7 +28,13 @@ value class Power(val value: Double) {
     }
 }
 
+val Double.power: Power
+    get() = Power(this)
+
 @JvmInline value class Ticks(val value: Int)
+
+val Int.ticks: Ticks
+    get() = Ticks(this)
 
 @JvmInline
 value class Seconds(val value: Double) {
@@ -27,6 +42,13 @@ value class Seconds(val value: Double) {
         require(value >= 0.0) { "Seconds must be non-negative" }
     }
 }
+
+val Double.seconds: Seconds
+    get() = Seconds(this)
+
+fun Seconds.toMillis(): Long = (value * 1_000).toLong()
+
+fun Seconds.toNanos(): Long = (value * 1_000_000_000).toLong()
 
 @JvmInline
 value class ServoPosition(val value: Double) {
@@ -37,4 +59,10 @@ value class ServoPosition(val value: Double) {
     }
 }
 
+val Double.pos: ServoPosition
+    get() = ServoPosition(this)
+
 @JvmInline value class Voltage(val value: Double)
+
+val Double.volts: Voltage
+    get() = Voltage(this)
