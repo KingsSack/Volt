@@ -59,23 +59,10 @@ there.
 
 PedroPathing is the better fit if you want to compose lines, splines, and path chains directly.
 
-- `pathTo(pathChain: PathChain)`
-- `lineTo(line: BezierLine)`
-- `lineToLinearHeading(line: BezierLine, initial: Radians, final: Radians)`
-- `lineToLinearHeading(line: BezierLine, initial: Degrees, final: Degrees)`
-- `lineToConstantHeading(line: BezierLine, heading: Radians)`
-- `lineToConstantHeading(line: BezierLine, heading: Degrees)`
-- `lineToTangentHeading(line: BezierLine)`
-- `splineTo(line: BezierLine)`
-- `splineToLinearHeading(curve: BezierCurve, initial: Radians, final: Radians)`
-- `splineToLinearHeading(curve: BezierCurve, initial: Degrees, final: Degrees)`
-- `splineToConstantHeading(curve: BezierCurve, heading: Radians)`
-- `splineToConstantHeading(curve: BezierCurve, heading: Degrees)`
-- `splineToTangentHeading(curve: BezierCurve)`
-- `path(startPose: Pose, block: PedroPathingActionBuilder.() -> PedroPathingActionBuilder)`
-- `followPath(block: PathBuilder.() -> Unit)`
+- `followPath(path: Path)`
+- `hold(hold: Pose)`
 
 ## Tuning
 
-Both backends require tuning before they will drive accurately. See [Tuning Your Robot](./tuning)
+Both backends require tuning before they will drive accurately. See [Tuning Your Robot](../tuning)
 for the backend-specific setup guides.
