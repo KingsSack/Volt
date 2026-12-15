@@ -5,14 +5,14 @@ description: Learn to create your first Manual Mode with Volt.
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-A `ManualMode` is a `VoltOpMode` that allows you to perform actions using gamepads.
+A `ManualMode` is a `VoltOpMode` that allows you to perform [actions](../../concepts/01-actions) using gamepads.
 
 ## Steps
 
 :::tip[Prerequisites]
 
 This guide assumes you've [created a Robot class](../01-robots), [created an Attachment class](../02-attachments), [learned about the structure of Volt OpModes](../05-opmodes), and understand 
-[Actions](../../concepts/01-actions).
+[actions](../../concepts/01-actions).
 
 :::
 
@@ -44,6 +44,7 @@ class ExampleTeleOp : ManualMode<MyRobot>() {
 
 ```java
 import dev.kingssack.volt.opmode.manual.ManualMode;
+import org.jetbrains.annotations.NotNull;
 
 public class ExampleTeleOp extends ManualMode<MyRobot> {
     @NotNull MyRobot robot = new MyRobot(getHardwareMap());
@@ -54,7 +55,7 @@ public class ExampleTeleOp extends ManualMode<MyRobot> {
     }
 
     public ExampleTeleOp() {
-        super(new ManualParams());
+        super();
     }
 }
 ```
@@ -65,7 +66,7 @@ public class ExampleTeleOp extends ManualMode<MyRobot> {
 
 ### 2. Define Events
 
-By default `ManualModes`s support seven [Events](../../concepts/02-events):
+By default `ManualModes`s support seven [events](../../concepts/02-events):
 
 - `Tap(button: Button)`
 - `Release(button: Button)`
@@ -85,7 +86,7 @@ releasing the "B" button on gamepad two close the claw.
 ```kotlin {8-12}
 import dev.kingssack.volt.opmode.manual.ManualMode
 import dev.kingssack.volt.util.Event.ManualEvent.*
-import dev.kingssack.volt.util.Button
+import dev.kingssack.volt.util.buttons.Button
 
 class ExampleTeleOp : ManualMode<MyRobot>() {
     override val robot = MyRobot(hardwareMap)
@@ -102,11 +103,12 @@ class ExampleTeleOp : ManualMode<MyRobot>() {
 
 <TabItem label="Java">
 
-```java {17-28}
+```java {18-29}
 import dev.kingssack.volt.opmode.manual.ManualMode;
 import dev.kingssack.volt.util.Event.ManualEvent.*;
-import dev.kingssack.volt.util.Button;
+import dev.kingssack.volt.util.buttons.Button;
 import kotlin.Unit;
+import org.jetbrains.annotations.NotNull;
 
 public class ExampleTeleOp extends ManualMode<MyRobot> {
     @NotNull MyRobot robot = new MyRobot(getHardwareMap());
@@ -117,17 +119,17 @@ public class ExampleTeleOp extends ManualMode<MyRobot> {
     }
 
     public ExampleTeleOp() {
-        super(new ManualParams());
+        super();
 
-        then(new Release(Button.A1), (builder, param) -> {
+        then(new Release(Button.A1), builder -> {
             builder.unaryPlus(robot.score());
             return Unit.INSTANCE;
         });
-        then(new Release(Button.A2), (builder, param) -> {
+        then(new Release(Button.A2), builder -> {
             builder.unaryPlus(robot.getClaw().open());
             return Unit.INSTANCE;
         });
-        then(new Release(Button.B2), (builder, param) -> {
+        then(new Release(Button.B2), builder -> {
             builder.unaryPlus(robot.getClaw().close());
             return Unit.INSTANCE;
         });
@@ -143,6 +145,12 @@ public class ExampleTeleOp extends ManualMode<MyRobot> {
 
 Add the `@VoltOpModeMeta` annotation to the class definition. Without this annotation, the OpMode will not be registered and will not appear on the Driver Station.
 
+:::note
+
+See [Volt OpModes](../05-opmodes) for a more detailed explanation of `@VoltOpModeMeta`.
+
+:::
+
 <Tabs syncKey="language">
 
 <TabItem label="Kotlin">
@@ -151,9 +159,9 @@ Add the `@VoltOpModeMeta` annotation to the class definition. Without this annot
 import dev.kingssack.volt.opmode.VoltOpModeMeta
 import dev.kingssack.volt.opmode.manual.ManualMode
 import dev.kingssack.volt.util.Event.ManualEvent.*
-import dev.kingssack.volt.util.Button
+import dev.kingssack.volt.util.buttons.Button
 
-@VoltOpModeMeta("Example TeleOp", "Examples")
+@VoltOpModeMeta(name = "Example TeleOp", group = "Examples")
 class ExampleTeleOp : ManualMode<MyRobot>() {
     override val robot = MyRobot(hardwareMap)
 
@@ -169,14 +177,15 @@ class ExampleTeleOp : ManualMode<MyRobot>() {
 
 <TabItem label="Java">
 
-```java {7}
+```java {8}
 import dev.kingssack.volt.opmode.VoltOpModeMeta;
 import dev.kingssack.volt.opmode.manual.ManualMode;
 import dev.kingssack.volt.util.Event.ManualEvent.*;
-import dev.kingssack.volt.util.Button;
+import dev.kingssack.volt.util.buttons..Button;
 import kotlin.Unit;
+import org.jetbrains.annotations.NotNull;
 
-@VoltOpModeMeta("Example TeleOp", "Examples")
+@VoltOpModeMeta(name = "Example TeleOp", group = "Examples")
 public class ExampleTeleOp extends ManualMode<MyRobot> {
     @NotNull MyRobot robot = new MyRobot(getHardwareMap());
 
@@ -186,17 +195,17 @@ public class ExampleTeleOp extends ManualMode<MyRobot> {
     }
 
     public ExampleTeleOp() {
-        super(new ManualParams());
+        super();
 
-        then(new Release(Button.A1), (builder, param) -> {
+        then(new Release(Button.A1), builder -> {
             builder.unaryPlus(robot.score());
             return Unit.INSTANCE;
         });
-        then(new Release(Button.A2), (builder, param) -> {
+        then(new Release(Button.A2), builder -> {
             builder.unaryPlus(robot.getClaw().open());
             return Unit.INSTANCE;
         });
-        then(new Release(Button.B2), (builder, param) -> {
+        then(new Release(Button.B2), builder -> {
             builder.unaryPlus(robot.getClaw().close());
             return Unit.INSTANCE;
         });
@@ -220,9 +229,9 @@ package org.firstinspires.ftc.teamcode.opmodes.manual
 import dev.kingssack.volt.opmode.VoltOpModeMeta
 import dev.kingssack.volt.opmode.manual.ManualMode
 import dev.kingssack.volt.util.Event.ManualEvent.*
-import dev.kingssack.volt.util.Button
+import dev.kingssack.volt.util.buttons.Button
 
-@VoltOpModeMeta("Example TeleOp", "Examples")
+@VoltOpModeMeta(name = "Example TeleOp", group = "Examples")
 class ExampleTeleOp : ManualMode<MyRobot>() {
     override val robot = MyRobot(hardwareMap)
 
@@ -244,10 +253,11 @@ package org.firstinspires.ftc.teamcode.opmodes.manual;
 import dev.kingssack.volt.opmode.VoltOpModeMeta;
 import dev.kingssack.volt.opmode.manual.ManualMode;
 import dev.kingssack.volt.util.Event.ManualEvent.*;
-import dev.kingssack.volt.util.Button;
+import dev.kingssack.volt.util.buttons.Button;
 import kotlin.Unit;
+import org.jetbrains.annotations.NotNull;
 
-@VoltOpModeMeta("Example TeleOp", "Examples")
+@VoltOpModeMeta(name = "Example TeleOp", group = "Examples")
 public class ExampleTeleOp extends ManualMode<MyRobot> {
     @NotNull MyRobot robot = new MyRobot(getHardwareMap());
 
@@ -257,17 +267,17 @@ public class ExampleTeleOp extends ManualMode<MyRobot> {
     }
 
     public ExampleTeleOp() {
-        super(new ManualParams());
+        super();
 
-        then(new Release(Button.A1), (builder, param) -> {
+        then(new Release(Button.A1), builder -> {
             builder.unaryPlus(robot.score());
             return Unit.INSTANCE;
         });
-        then(new Release(Button.A2), (builder, param) -> {
+        then(new Release(Button.A2), builder -> {
             builder.unaryPlus(robot.getClaw().open());
             return Unit.INSTANCE;
         });
-        then(new Release(Button.B2), (builder, param) -> {
+        then(new Release(Button.B2), builder -> {
             builder.unaryPlus(robot.getClaw().close());
             return Unit.INSTANCE;
         });

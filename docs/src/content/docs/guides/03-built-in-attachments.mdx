@@ -12,7 +12,7 @@ These [Attachments](../02-attachments) include:
 1. **`DcMotorAttachment`**: Controls a single `DcMotor`
 2. **`ServoAttachment`**: Controls a single `Servo`
 3. **`CRServoAttachment`**: Controls a single `CRServo`
-4. **`CRServoWithPotentiometerAttachment`**: Controls a `CRServo` with an `AnalogInput` measuring its angular displacement
+4. **`PotentiometerCRServoAttachment`**: Controls a `CRServo` with an `AnalogInput` measuring its angular displacement
 
 ## Using Built-In [Attachments](../02-attachments)
 
@@ -33,7 +33,7 @@ To use a built-in `Attachment` as-is, simply create a new instance of the `Attac
 class MyRobot(hardwareMap: HardwareMap) : Robot(hardwareMap) {
     private val clawServo by servo("clawServo")
 
-    val claw = attachment { ServoAttachment("Claw", clawServo) }
+    val claw = ServoAttachment("Claw", clawServo)
 }
 ```
 
@@ -49,12 +49,10 @@ public class MyRobot extends Robot {
     public MyRobot(HardwareMap hardwareMap) {
         super(hardwareMap);
         clawServo = hardwareMap.get(Servo.class, "clawServo");
-        claw = attachment(() -> {
-            return new ServoAttachment(
-                    "Claw",
-                    clawServo
-            );
-        });
+        claw = new ServoAttachment(
+                "Claw",
+                clawServo
+        );
     }
 }
 ```
@@ -106,27 +104,29 @@ The simplest built-in attachments control a single hardware actuator. These type
 #### Constructor Parameters
 
 1. **`name: String`**: The name of the `DcMotorAttachment`
-2. **`motor: DcMotor`**: The motor to controlS
-3. **`idlePower: Double`**: The power to apply to the motor when it is idle
-4. **`maxPosition: Int`**: The maximum position of the motor in encoder ticks
-5. **`minPosition: Int`**: The minimum position of the motor in encoder ticks
-6. **`direction: DcMotorSimple.Direction`**: The direction the motor should spin
+2. **`motor: DcMotor`**: The motor to control
+3. **`idlePower: Power`**: The power to apply to the motor when it is idle
+4. **`maxPosition: Ticks`**: The maximum encoder ticks the motor is allowed to move to
+5. **`minPosition: Ticks`**: The minimum encoder ticks the motor is allowed to move to
+6. **`direction: DcMotorSimple.Direction`**: The direction the motor should spin, defaults to `DcMotorSimple.Direction.FORWARD`
+7. **`defaultConflictPolicy: ConflictPolicy`**: The default conflict policy to use for the attachment's [actions](../../01-actions), defaults to `ConflictPolicy.INTERRUPT`
+8. **`tracer: ActionTracer = ActionTracer`**: The action tracer to trace the attachment's [actions](../../01-actions), defaults to `ActionTracer`
 
 #### Properties
 
-- **`currentGoal: Int`**: The position of the current goal in encoder ticks
+- **`currentTarget: Int`**: The position the motor is currently trying to reach
 
 #### Actions
 
 - **`reset()`**: Resets the motor's encoder
-- **`goTo(power: Double, position: Ticks)`**: Moves the motor to the specified `position` in encoder ticks at the specified `power`
+- **`goTo(power: Power, position: Ticks, timeout: Duration?)`**: Moves the motor to the specified `position` in encoder ticks at the specified `power` and has an optional `timeout` duration
 
 #### Telemetry
 
-Logs the current goal, current position, and whether the motor is running. Example output:
+Logs the current target, current position, and whether the motor is running. Example output:
 
 ```
-Goal 0
+Target 0
 Position 0
 Busy false
 ```
@@ -137,7 +137,9 @@ Busy false
 
 1. **`name: String`**: The name of the `ServoAttachment`
 2. **`servo: Servo`**: The servo to control
-5. **`direction: Servo.Direction`**: The direction the servo should spin
+3. **`direction: Servo.Direction`**: The direction the servo should spin, defaults to `Servo.Direction.FORWARD`
+4. **`defaultConflictPolicy: ConflictPolicy`**: The default conflict policy to use for the attachment's [actions](../../concepts/01-actions), defaults to `ConflictPolicy.INTERRUPT`
+5. **`tracer: ActionTracer = ActionTracer`**: The action tracer to trace the attachment's [actions](../../concepts/01-actions), defaults to `ActionTracer`
 
 #### Properties
 
@@ -161,7 +163,9 @@ Position 0.0
 
 1. **`name: String`**: The name of the `CRServoAttachment`
 2. **`crServo: CRServo`**: The cr servo to control
-5. **`direction: DcMotorSimple.Direction`**: The direction the cr servo should spin
+3. **`direction: DcMotorSimple.Direction`**: The direction the cr servo should spin, defaults to `DcMotorSimple.Direction.FORWARD`
+4. **`defaultConflictPolicy: ConflictPolicy`**: The default conflict policy to use for the attachment's [actions](../../concepts/01-actions), defaults to `ConflictPolicy.INTERRUPT`
+5. **`tracer: ActionTracer = ActionTracer`**: The action tracer to trace the attachment's [actions](../../concepts/01-actions), defaults to `ActionTracer`
 
 #### Properties
 
@@ -169,8 +173,8 @@ None
 
 #### Actions
 
-- **`moveFor(power: Power, seconds: Seconds)`**: Moves the cr servo for the specified number of `seconds` at the specified `power`
-- **`start(power: Power)`**: Starts the cr servo at the specified `power`
+- **`runFor(power: Power, duration: Duration)`**: Runs the cr servo for the specified `duration` at the specified `power`
+- **`runAt(power: Power)`**: Sets the cr servo to the specified `power`
 
 #### Telemetry
 

@@ -64,7 +64,7 @@ This table contains all of Volt's pre-built `Drivetrain` classes:
 |Tank|Pinpoint|[RoadRunner](https://rr.brott.dev/)|`PinpointTankRoadRunnerDrivetrain`|
 |Tank|OTOS|[RoadRunner](https://rr.brott.dev/)|`OTOSTankRoadRunnerDrivetrain`|
 
-Let's use a mecanum drivetrain, drive encoder localization, and PedroPathing.
+Let's use a mecanum drivetrain, pinpoint localization, and PedroPathing.
 
 ### 2. Create a `DrivetrainRobot`
 
@@ -122,8 +122,8 @@ class MyRobot(hardwareMap: HardwareMap) :
 ```java "<PinpointMecanumPedroPathingDrivetrain>"
 public class MyRobot extends DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain> {
     public MyRobot(HardwareMap hardwareMap) {
-        super(getHardwareMap(), new PinpointMecanumPedroPathingDrivetrain(
-            getHardwareMap()
+        super(hardwareMap, new PinpointMecanumPedroPathingDrivetrain(
+            hardwareMap
         ));
     }
 }
@@ -226,7 +226,7 @@ public class MyRobot extends DrivetrainRobot<PinpointMecanumPedroPathingDrivetra
         super(
             hardwareMap,
             new PinpointMecanumPedroPathingDrivetrain(
-                getHardwareMap(),
+                hardwareMap,
                 new PinpointConfig(c -> {
                     c.name.set("pinpoint");
                     c.xPodOffset.set(2.187);
@@ -280,7 +280,7 @@ public class MyRobot extends DrivetrainRobot<PinpointMecanumPedroPathingDrivetra
 
 </Tabs>
 
-In this case, we would have calculated the [Robot](../01-robots)'s mass, driving base width, and driving base length; tuned translational PIDF coefficients, forward ticks per inch, strafe ticks per inch, and turn ticks per inch; and experimented with various maximum powers.
+In this case, [Automatic Tuning](https://pedropathing.com/docs/pathing/tuning/drivetrain/mecanum#automatic-tuning) would have been used to get the various values required to tune the drivetrain.
 
 ## Result
 
@@ -391,7 +391,7 @@ public class MyRobot extends DrivetrainRobot<PinpointMecanumPedroPathingDrivetra
         super(
             hardwareMap,
             new PinpointMecanumPedroPathingDrivetrain(
-                getHardwareMap(),
+                hardwareMap,
                 new PinpointConfig(c -> {
                     c.name.set("pinpoint");
                     c.xPodOffset.set(2.187);

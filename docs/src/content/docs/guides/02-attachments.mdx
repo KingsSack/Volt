@@ -5,11 +5,11 @@ description: Learn to create your first Attachment with Volt.
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-An `Attachment` represents a distinct subsystem of your [Robots](../01-robots), such as an intake, a claw, or an arm. The `Attachment` base class provides a powerful structure for managing state, creating [Actions](../../concepts/01-actions), and displaying telemetry, all of which are automatically handled by the `Robot` class.
+An `Attachment` represents a distinct subsystem of your [robots](../01-robots), such as an intake, a claw, or an arm. The `Attachment` base class provides a powerful structure for managing state, creating [actions](../../concepts/01-actions), and displaying telemetry, all of which are automatically handled by the `Robot` class.
 
 :::note
 
-[Attachments](../02-attachments) can be shared by multiple [Robots](../01-robots).
+[Attachments](../02-attachments) can be shared by multiple [robots](../01-robots).
 
 :::
 
@@ -29,7 +29,7 @@ See [Using Built-In Attachments](../03-built-in-attachments) to learn more.
 :::tip[Prerequisites]
 
 This guide assumes you've [created a Robot class](../01-robots) and understand 
-[Actions](../../concepts/01-actions).
+[actions](../../concepts/01-actions).
 
 :::
 
@@ -40,7 +40,7 @@ requires a `name` for the attachment, which is used as an identifier and for
 logging telemetry. This `name` should be unique for each `Attachment` you create.
 
 This class will need to receive a reference to all the hardware it will control.
- Examples of other hardware include:
+Examples of other hardware include:
 
 - `DcMotor`
 - `Servo`
@@ -57,7 +57,7 @@ In this example, we'll create an `Attachment` called "Claw" controlling a `Servo
 import com.qualcomm.robotcore.hardware.Servo
 import dev.kingssack.volt.attachment.Attachment
 
-class Claw(private val claw: Servo) : Attachment("Claw") {
+class Claw(private val claw: Servo) : Attachment(name = "Claw") {
     // Attachment logic will go here
 }
 ```
@@ -70,7 +70,7 @@ class Claw(private val claw: Servo) : Attachment("Claw") {
 import com.qualcomm.robotcore.hardware.Servo;
 import dev.kingssack.volt.attachment.Attachment;
 
-class Claw extends Attachment {
+public class Claw extends Attachment {
     private final Servo claw;
 
     public Claw(Servo claw) {
@@ -90,8 +90,8 @@ class Claw extends Attachment {
 
 The `Robot` class automatically calls the `update()` method on every registered `Attachment` during each tick of your [OpMode](../05-opmodes).
 
-The base `Attachment` already implements `update()`  to add telemetry about the `Attachment`'s state
-(`Idle`, `Running`, or `Fault`). If you need continuous logic or custom telemetry, you can override this method.
+The base `Attachment` already implements `update()`  to add telemetry related to the `Attachment`.
+If you need continuous logic or additional telemetry, you can override this method.
 
 In this example, we'll log the claw's current position:
 
@@ -123,7 +123,7 @@ import dev.kingssack.volt.attachment.Attachment;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.jetbrains.annotations.NotNull;
 
-class Claw extends Attachment {
+public class Claw extends Attachment {
     private final Servo claw;
 
     public Claw(Servo claw) {
@@ -143,74 +143,61 @@ class Claw extends Attachment {
 
 </Tabs>
 
-### 3. State Management
-
-Every `Attachment` has a state, which is managed automatically when using [Actions](../../concepts/01-actions). The possible states are:
-
-- `Idle`: The `Attachment` is not executing an `Action`.
-- `Running`: The `Attachment` is executing an `Action`.
-- `Fault(val error: Throwable)`: An error has occurred.
-
-The `Attachment` class provides helper functions to check the current state:
-
-- `isBusy()`: Returns `true` if the state is `Running`.
-- `isFaulted()`: Returns `true` if the state is `Fault`.
-- `requireReady()`: Throws an exception if the attachment is not `Idle`. This is useful for preventing new commands from starting while one is already running.
-
-### 4. Creating Actions
+### 3. Creating Actions
 
 The most powerful feature of an `Attachment` is the `action` builder,
 which simplifies the creation of stateful, multi-step tasks.
-This is perfect for commands like "open the claw,"
+This is perfect for actions like "open the claw,"
 "move the arm to a position," or "run the intake for a number of seconds."
 
-The `action` builder creates an `Action` and automatically manages the attachment's state (`Running` -> `Idle`/`Fault`), including robust error handling.
+The `action` function creates a `VoltAction` using the `LifecycleActionBuilder` and automatically handles conflicts between actions that are part of the `Attachment`.
 
 The builder has three main parts:
 
-- `init`: This block runs **once** when the action begins. Use it for setup tasks, like setting a motor's target position of moving a servo.
-- `loop` This block runs **until it returns `true`**. The main logic of your `Action` goes here. Return `false` to continue the `Action`, or `true` to complete the  `Action`.
-- `cleanup`: This block runs **once** after the `loop` finishes or if an error occurs. Use it to reset hardware to a safe state, like turning off a motor.
+- **`init`**: This block runs **once** when the action begins. Use it for setup tasks, like setting a motor's target position or moving a servo.
+- **`until`**: This block runs **until it returns `true`**. The main logic of your action goes here. Return `false` to continue the action, or `true` to complete the action.
+- **`cleanup`**: This block runs **once** after the [action](../../01-actions) completes or is canceled, but not if it is interrupted or times out. Use it to reset hardware to a safe state, like turning off a motor.
 
-Let's create `open()` and `close()` `Action`s for the `Claw`:
+The builder also has the ability to add and handle a timeout:
+
+- **`timeout`**: This property is used to set the maximum duration the action can run before timing out
+- **`onTimeout`**: This block runs **once** if the action times out
+
+The `action` function also has two additional parameters:
+
+- **`name: String`**: A required parameter that gives the action a name for tracing
+- **`conflictPolicy: ConflictPolicy`**: An optional parameter that specifies how the action should handle conflicts with other actions from the same `Attachment`, defaults to the `Attachment` `defaultConflictPolicy`
+
+Let's create `open()` and `close()` actions for the `Claw`:
 
 <Tabs syncKey="language">
 
 <TabItem label="Kotlin">
 
-```kotlin {10-32}
+```kotlin {11-23}
 import com.acmerobotics.roadrunner.Action
 import com.qualcomm.robotcore.hardware.Servo
 import dev.kingssack.volt.attachment.Attachment
+import dev.kingssack.volt.core.ConflictPolicy
 import org.firstinspires.ftc.robotcore.external.Telemetry
 
+const val OPEN_POSITION = 0.8
+const val CLOSED_POSITION = 0.3
+
 class Claw(private val claw: Servo) : Attachment("Claw") {
-    private val OPEN_POSITION = 0.8
-    private val CLOSED_POSITION = 0.3
+    fun open() =
+        action(name = "Open Claw", conflictPolicy = ConflictPolicy.IGNORE) {
+            init { claw.position = OPEN_POSITION }
 
-    fun open(): Action = action {
-        init {
-            requireReady() // Require attachment to be idle
+            // No until or cleanup required
         }
 
-        loop {
-            claw.position = OPEN_POSITION
-            true // Return true because the action is complete
-        }
+    fun close() =
+        action(name = "Close Claw", conflictPolicy = ConflictPolicy.IGNORE) {
+            init { claw.position = CLOSED_POSITION }
 
-        // No cleanup required
-    }
-
-    fun close(): Action = action {
-        init {
-            requireReady()
+            // No until or cleanup required
         }
-
-        loop {
-            claw.position = CLOSED_POSITION
-            true
-        }
-    }
 
     context(telemetry: Telemetry)
     override fun update() {
@@ -224,17 +211,18 @@ class Claw(private val claw: Servo) : Attachment("Claw") {
 
 <TabItem label="Java">
 
-```java {9-10} {19-51}
-import com.acmerobotics.roadrunner.Action;
+```java {20-44}
 import com.qualcomm.robotcore.hardware.Servo;
 import dev.kingssack.volt.attachment.Attachment;
+import dev.kingssack.volt.core.ConflictPolicy;
+import dev.kingssack.volt.core.VoltAction;
 import kotlin.Unit;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.jetbrains.annotations.NotNull;
 
-class Claw extends Attachment {
-    private static final double OPEN_POSITION = 0.8;
-    private static final double CLOSED_POSITION = 0.3;
+public class Claw extends Attachment {
+    public static final double OPEN_POSITION = 0.8;
+    public static final double CLOSED_POSITION = 0.3;
 
     private final Servo claw;
 
@@ -243,35 +231,27 @@ class Claw extends Attachment {
         this.claw = claw;
     }
 
-    public Action open() {
-        return action(builder -> {
-            builder.init(() -> {
-                requireReady(); // Require attachment to be idle
+    public VoltAction open() {
+        return action("Open Claw", ConflictPolicy.IGNORE, builder -> {
+            builder.init(ignored -> {
+                claw.setPosition(OPEN_POSITION);
                 return Unit.INSTANCE;
             });
-            
-            builder.loop(packet -> {
-                claw.setPosition(OPEN_POSITION);
-                return true; // Return true because the action is complete
-            });
-            
-            // No cleanup required
+
+            // No until or cleanup required
 
             return Unit.INSTANCE;
         });
     }
 
-    public Action close() {
-        return action(builder -> {
-            builder.init(() -> {
-                requireReady();
+    public VoltAction close() {
+        return action("Close Claw", ConflictPolicy.IGNORE, builder -> {
+            builder.init(ignored -> {
+                claw.setPosition(CLOSED_POSITION);
                 return Unit.INSTANCE;
             });
-            
-            builder.loop(packet -> {
-                claw.setPosition(CLOSED_POSITION);
-                return true;
-            });
+
+            // No until or cleanup required
 
             return Unit.INSTANCE;
         });
@@ -289,14 +269,10 @@ class Claw extends Attachment {
 
 </Tabs>
 
-In this example, when the [Actions](../../concepts/01-actions) built by either `open()` or `close()` is executed,
-the attachment's state to `Running`, execute the logic, and then set the state back to `Idle` upon completion.
-
-### 5. Using Attachments in Your Robot
+### 4. Using Attachments in Your Robot
 
 Once your `Attachment` is defined, you can instantiate it in your `Robot` class.
-Using the `attachment` builder method, the `Robot` will store it and automatically
-handle the `Attachment`'s `update()` method.
+By default, the `Robot` will automatically register it and handle its `update()` method.
 
 <Tabs syncKey="language">
 
@@ -306,7 +282,7 @@ handle the `Attachment`'s `update()` method.
 class MyRobot(hardwareMap: HardwareMap) : Robot(hardwareMap) {
     private val clawServo by servo("cs")
 
-    val claw = attachment { Claw(clawServo) }
+    val claw = Claw(clawServo)
 }
 ```
 
@@ -316,13 +292,11 @@ class MyRobot(hardwareMap: HardwareMap) : Robot(hardwareMap) {
 
 ```java
 public class MyRobot extends Robot {
-    private Servo clawServo;
-    
     public final Claw claw;
 
     public MyRobot(HardwareMap hardwareMap) {
         super(hardwareMap);
-        clawServo = hardwareMap.get(Servo.class, "cs");
+        Servo clawServo = hardwareMap.get(Servo.class, "cs");
         claw = new Claw(clawServo);
     }
 }
@@ -341,32 +315,24 @@ public class MyRobot extends Robot {
 ```kotlin
 package org.firstinspires.ftc.teamcode.attachment
 
-import com.acmerobotics.roadrunner.Action
 import com.qualcomm.robotcore.hardware.Servo
 import dev.kingssack.volt.attachment.Attachment
+import dev.kingssack.volt.core.ConflictPolicy
 import org.firstinspires.ftc.robotcore.external.Telemetry
 
+const val OPEN_POSITION = 0.8
+const val CLOSED_POSITION = 0.3
+
 class Claw(private val claw: Servo) : Attachment("Claw") {
-    private val OPEN_POSITION = 0.8
-    private val CLOSED_POSITION = 0.3
-
-    fun open(): Action = action {
-        init { requireReady() }
-
-        loop {
-            claw.position = OPEN_POSITION
-            true
+    fun open() =
+        action(name = "Open Claw", conflictPolicy = ConflictPolicy.IGNORE) {
+            init { claw.position = OPEN_POSITION }
         }
-    }
 
-    fun close(): Action = action {
-        init { requireReady() }
-
-        loop {
-            claw.position = CLOSED_POSITION
-            true
+    fun close() =
+        action(name = "Close Claw", conflictPolicy = ConflictPolicy.IGNORE) {
+            init { claw.position = CLOSED_POSITION }
         }
-    }
 
     context(telemetry: Telemetry)
     override fun update() {
@@ -383,16 +349,17 @@ class Claw(private val claw: Servo) : Attachment("Claw") {
 ```java
 package org.firstinspires.ftc.teamcode.attachment;
 
-import com.acmerobotics.roadrunner.Action;
 import com.qualcomm.robotcore.hardware.Servo;
 import dev.kingssack.volt.attachment.Attachment;
+import dev.kingssack.volt.core.ConflictPolicy;
+import dev.kingssack.volt.core.VoltAction;
 import kotlin.Unit;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.jetbrains.annotations.NotNull;
 
-class Claw extends Attachment {
-    private static final double OPEN_POSITION = 0.8;
-    private static final double CLOSED_POSITION = 0.3;
+public class Claw extends Attachment {
+    public static final double OPEN_POSITION = 0.8;
+    public static final double CLOSED_POSITION = 0.3;
 
     private final Servo claw;
 
@@ -401,34 +368,22 @@ class Claw extends Attachment {
         this.claw = claw;
     }
 
-    public Action open() {
-        return action(builder -> {
-            builder.init(() -> {
-                requireReady();
+    public VoltAction open() {
+        return action("Open", ConflictPolicy.IGNORE, builder -> {
+            builder.init(ignored -> {
+                claw.setPosition(OPEN_POSITION);
                 return Unit.INSTANCE;
             });
-
-            builder.loop(packet -> {
-                claw.setPosition(OPEN_POSITION);
-                return true;
-            });
-
             return Unit.INSTANCE;
         });
     }
 
-    public Action close() {
-        return action(builder -> {
-            builder.init(() -> {
-                requireReady();
+    public VoltAction close() {
+        return action("Close", ConflictPolicy.IGNORE, builder -> {
+            builder.init(ignored -> {
+                claw.setPosition(CLOSED_POSITION);
                 return Unit.INSTANCE;
             });
-
-            builder.loop(packet -> {
-                claw.setPosition(CLOSED_POSITION);
-                return true;
-            });
-
             return Unit.INSTANCE;
         });
     }
@@ -450,4 +405,4 @@ class Claw extends Attachment {
 - [Create an OpMode](../05-opmodes) that controls your attachment
 - [Discover Built-In Attachments](../03-built-in-attachments)
 - [Discover Drivetrains](../04-drivetrains)
-- [Learn more about Actions](../../concepts/01-actions)
+- [Learn More About Actions](../../concepts/01-actions)
