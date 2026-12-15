@@ -44,12 +44,11 @@ open class DcMotorAttachment(
         }
 
     /** Resets the motor's encoder. */
-    fun reset() = action {
+    fun reset(): Action = action {
         init {
             motor.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
             motor.mode = DcMotor.RunMode.RUN_USING_ENCODER
         }
-        loop { true }
     }
 
     /**
