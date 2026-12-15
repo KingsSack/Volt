@@ -7,7 +7,7 @@ plugins {
 dokka {
     dokkaPublications.html {
         moduleName.set("Volt")
-        outputDirectory.set(layout.projectDirectory.dir("docs/dist/api"))
+        outputDirectory.set(layout.projectDirectory.dir("docs/public/api"))
     }
 }
 
