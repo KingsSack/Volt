@@ -6,11 +6,11 @@ import com.qualcomm.robotcore.util.ElapsedTime
 import dev.kingssack.volt.core.ConflictPolicy
 import dev.kingssack.volt.core.VoltAction
 import dev.kingssack.volt.util.Power
-import dev.kingssack.volt.util.Seconds
 import dev.kingssack.volt.util.power
-import dev.kingssack.volt.util.seconds
 import dev.kingssack.volt.util.telemetry.ActionTracer
 import org.firstinspires.ftc.robotcore.external.Telemetry
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * [CRServoAttachment] is an [Attachment] that controls a [crServo].
@@ -22,7 +22,9 @@ import org.firstinspires.ftc.robotcore.external.Telemetry
  *   attachment
  * @param tracer the action tracer to trace actions created by this attachment
  */
-open class CRServoAttachment(
+open class CRServoAttachment
+@JvmOverloads
+constructor(
     name: String,
     protected val crServo: CRServo,
     direction: DcMotorSimple.Direction = DcMotorSimple.Direction.FORWARD,
@@ -38,16 +40,16 @@ open class CRServoAttachment(
      *
      * @return a [VoltAction] to run the cr servo for [duration] at [power]
      */
-    fun runFor(power: Power, duration: Seconds): VoltAction {
+    fun runFor(power: Power, duration: Duration): VoltAction {
         val runtime = ElapsedTime()
 
-        return action(name = "Run for ${duration.value} seconds at power ${power.value}") {
+        return action(name = "Run for $duration at power ${power.value}") {
             init {
                 runtime.reset()
                 setPower(power)
             }
 
-            until { runtime.seconds() >= duration.value }
+            until { runtime.seconds() >= duration.toDouble(SECONDS) }
 
             cleanup { setPower(0.0.power) }
         }
@@ -66,7 +68,7 @@ open class CRServoAttachment(
         replaceWith = ReplaceWith("runFor(power, seconds)"),
         level = DeprecationLevel.WARNING,
     )
-    fun moveFor(power: Power, duration: Seconds): VoltAction = runFor(power, duration)
+    fun moveFor(power: Power, duration: Duration): VoltAction = runFor(power, duration)
 
     /** @see moveFor */
     @Deprecated(

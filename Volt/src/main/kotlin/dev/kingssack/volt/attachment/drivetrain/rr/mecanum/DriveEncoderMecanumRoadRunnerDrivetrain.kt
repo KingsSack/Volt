@@ -12,7 +12,9 @@ import dev.kingssack.volt.integrations.rr.localizer.MecanumDriveLocalizer
  * @param pose the robot's initial pose
  * @param params the drive parameters
  */
-class DriveEncoderMecanumRoadRunnerDrivetrain(
+class DriveEncoderMecanumRoadRunnerDrivetrain
+@JvmOverloads
+constructor(
     hardwareMap: HardwareMap,
     pose: Pose2d = Pose2d(Vector2d(0.0, 0.0), 0.0),
     params: DriveParams = DriveParams(),

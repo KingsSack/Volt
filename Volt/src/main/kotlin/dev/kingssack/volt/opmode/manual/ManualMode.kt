@@ -17,8 +17,9 @@ import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta
  * @param R the robot type
  * @property params the configuration object for manual control
  */
-abstract class ManualMode<R : Robot>(private val params: ManualParams = ManualParams()) :
-    VoltOpMode<R>() {
+abstract class ManualMode<R : Robot>
+@JvmOverloads
+constructor(private val params: ManualParams = ManualParams()) : VoltOpMode<R>() {
     @Suppress("unused")
     object Register : Registrar() {
         override fun register(

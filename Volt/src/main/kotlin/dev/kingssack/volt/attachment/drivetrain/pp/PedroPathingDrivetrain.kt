@@ -45,27 +45,27 @@ abstract class PedroPathingDrivetrain(
      * @return the action that follows the provided [path]
      */
     fun followPath(path: Path): VoltAction =
-        action(name = "Follow path") {
+        action(name = "Follow path to (${path.endPose().x()}, ${path.endPose().y()})") {
             init { follower.follow(path) }
 
             until { follower.atParametricEnd() }
         }
 
     /**
-     * Holds the specified [holdPose] using PedroPathing. Completes instantly.
+     * Holds the specified [hold] pose using PedroPathing. Completes instantly.
      *
-     * @param holdPose the pose to hold, defaults to the current pose
-     * @return the action that holds the specified [holdPose]
+     * @param hold the pose to hold, defaults to the current pose
+     * @return the action that holds the specified [hold] pose
      */
-    fun hold(holdPose: Pose = pose): VoltAction =
-        action(name = "Hold pose") {
-            init { follower.hold(holdPose) }
+    @JvmOverloads
+    fun hold(hold: Pose = pose): VoltAction =
+        action(name = "Hold (${pose.x()}, ${pose.y()})") {
+            init { follower.hold(hold) }
         }
 
     context(telemetry: Telemetry)
     override fun update() {
         follower.update()
-
         super.update()
         with(telemetry) {
             addData("x (in)", "%.2f".format(pose.x()))

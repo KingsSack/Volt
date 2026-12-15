@@ -30,7 +30,9 @@ sealed interface AttachmentState {
  * @property defaultConflictPolicy the default [ConflictPolicy] to use for actions created by this
  *   attachment
  */
-abstract class Attachment(
+abstract class Attachment
+@JvmOverloads
+constructor(
     val name: String,
     val defaultConflictPolicy: ConflictPolicy = INTERRUPT,
     private val tracer: ActionTracer = ActionTracer,
@@ -118,6 +120,7 @@ abstract class Attachment(
      * @param conflictPolicy the [ConflictPolicy] to use for this action
      * @return a [VoltAction] that can be executed by an OpMode
      */
+    @JvmOverloads
     protected fun action(
         name: String,
         conflictPolicy: ConflictPolicy = defaultConflictPolicy,

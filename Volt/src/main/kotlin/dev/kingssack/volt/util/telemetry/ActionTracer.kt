@@ -73,7 +73,7 @@ object ActionTracer {
                 failed
                     .toList()
                     .sortedBy { it.first.started }
-                    .forEachIndexed { i, (action, error) ->
+                    .forEachIndexed { i, [action, error] ->
                         addData("[$i]", "${action.name} - $error")
                     }
                 addLine()

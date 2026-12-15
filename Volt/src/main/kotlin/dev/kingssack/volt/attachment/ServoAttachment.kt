@@ -20,7 +20,9 @@ import kotlin.math.abs
  * @param tracer the action tracer to trace actions created by this attachment
  * @property position the position of the servo
  */
-open class ServoAttachment(
+open class ServoAttachment
+@JvmOverloads
+constructor(
     name: String,
     protected val servo: Servo,
     val direction: Servo.Direction = Servo.Direction.FORWARD,

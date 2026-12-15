@@ -21,7 +21,9 @@ import dev.kingssack.volt.attachment.drivetrain.pp.PedroPathingDrivetrain
  * @param poseFactory the pose factory to use
  * @param initialPose the robot's initial pose
  */
-class ThreeWheelMecanumPedroPathingDrivetrain(
+class ThreeWheelMecanumPedroPathingDrivetrain
+@JvmOverloads
+constructor(
     hardwareMap: HardwareMap,
     localizerConfig: ThreeWheelConfig,
     drivetrainConfig: MecanumConfig,

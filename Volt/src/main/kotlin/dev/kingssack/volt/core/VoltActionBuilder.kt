@@ -4,7 +4,6 @@ import com.acmerobotics.roadrunner.Action
 import com.acmerobotics.roadrunner.InstantAction
 import com.acmerobotics.roadrunner.SleepAction
 import dev.kingssack.volt.robot.Robot
-import dev.kingssack.volt.util.Seconds
 import dev.kingssack.volt.util.telemetry.ActionTracer
 import kotlin.time.Duration
 
@@ -16,9 +15,9 @@ import kotlin.time.Duration
  * Builder for creating complex action sequences for a [Robot]
  *
  * @param name the name of the action sequence
+ * @param timeout the maximum duration the action is allowed to run for before timing out
  * @param cancelOnPrematureEnd how the action should handle skipped, timed out, interrupted,
  *   canceled, and failed children
- * @param timeout the maximum duration the action is allowed to run for before timing out
  * @param tracer the action tracer to trace the action
  */
 @VoltActionDsl
@@ -40,11 +39,9 @@ internal constructor(
         add(this)
     }
 
-    /** Adds an [Action] that will run until the specified time duration [dt] has elapsed. */
-    fun wait(dt: Double) = add(SleepAction(dt).toVoltAction(name = "Wait ${dt}s"))
-
-    /** Adds an [Action] that will run until the specified time duration [duration] has elapsed. */
-    fun wait(duration: Seconds) = wait(duration.value)
+    /** Adds an [Action] that will run until [duration] has elapsed. */
+    fun wait(duration: Duration) =
+        add(SleepAction(duration.toDouble(SECONDS)).toVoltAction(name = "Wait $duration"))
 
     /**
      * Adds a parallel block of actions that will run simultaneously and completes after all actions
@@ -55,6 +52,7 @@ internal constructor(
      * @param cancelOnPrematureEnd how the parallel action should handle skipped, timed out,
      *   interrupted, canceled, and failed children
      */
+    @JvmOverloads
     fun parallel(
         name: String = "Parallel",
         timeout: Duration? = null,
@@ -71,6 +69,7 @@ internal constructor(
      * @param cancelOnPrematureEnd how the race should handle skipped, timed out, interrupted,
      *   canceled, and failed children
      */
+    @JvmOverloads
     fun race(
         name: String = "Race",
         timeout: Duration? = null,
@@ -86,6 +85,7 @@ internal constructor(
      * @param cancelOnPrematureEnd how the sequence should handle skipped, timed out, interrupted,
      *   canceled, and failed children
      */
+    @JvmOverloads
     fun sequence(
         name: String = "Sequence",
         timeout: Duration? = null,
@@ -98,6 +98,7 @@ internal constructor(
      *
      * @param name the name of the instant action
      */
+    @JvmOverloads
     fun instant(name: String = "Instant", block: ActionCallbackScope.() -> Unit) {
         add(InstantAction { ActionCallbackScope.block() }.toVoltAction(name))
     }
@@ -107,6 +108,7 @@ internal constructor(
      *
      * @param name the name of the lifecycle action
      */
+    @JvmOverloads
     fun lifecycle(name: String = "Action", block: LifecycleActionBuilder.() -> Unit) {
         add(LifecycleActionBuilder().apply(block).build(name))
     }
@@ -117,6 +119,7 @@ internal constructor(
         replaceWith = ReplaceWith("lifecycle(name, block)"),
         level = DeprecationLevel.WARNING,
     )
+    @JvmOverloads
     fun action(name: String = "Action", block: LifecycleActionBuilder.() -> Unit) =
         lifecycle(name, block)
 
@@ -131,6 +134,24 @@ internal constructor(
  * Creates a [VoltAction] using [VoltActionBuilder].
  *
  * @param name the constructed action's name
+ * @param timeout the maximum duration the action is allowed to run for before timing out
+ * @param cancelOnPrematureEnd how the action should handle skipped, timed out, interrupted,
+ *   canceled, and failed children
+ * @param tracer the action tracer to trace the action
  */
-fun voltAction(name: String, block: VoltActionBuilder.() -> Unit) =
-    VoltActionBuilder(name).apply(block).build()
+@JvmOverloads
+fun voltAction(
+    name: String,
+    timeout: Duration? = null,
+    cancelOnPrematureEnd: Boolean = false,
+    tracer: ActionTracer = ActionTracer,
+    block: VoltActionBuilder.() -> Unit,
+) =
+    VoltActionBuilder(
+        name,
+        timeout,
+        cancelOnPrematureEnd,
+        tracer,
+    )
+    .apply(block)
+    .build()
