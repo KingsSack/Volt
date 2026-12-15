@@ -1,7 +1,7 @@
 {
   "name": "volt-docs",
   "type": "module",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
@@ -10,10 +10,10 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/markdoc": "^2.1.0",
-    "@astrojs/starlight": "^0.42.6",
+    "@astrojs/markdoc": "2.1.7",
+    "@astrojs/starlight": "^0.43.3",
     "@astrojs/starlight-markdoc": "^0.7.0",
-    "astro": "^7.4.0",
-    "sharp": "0.35.5"
+    "astro": "7.5.2",
+    "sharp": "0.35.6"
   }
 }

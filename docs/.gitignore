@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # Obsidian files
 .obsidian/
+
+# Dokka
+public/api/
