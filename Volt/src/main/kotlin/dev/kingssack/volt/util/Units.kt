@@ -36,6 +36,11 @@ val Double.power: Power
 val Int.ticks: Ticks
     get() = Ticks(this)
 
+@Deprecated(
+    message = "Seconds is being replaced by Duration",
+    replaceWith = ReplaceWith("value.seconds"),
+    level = DeprecationLevel.WARNING,
+)
 @JvmInline
 value class Seconds(val value: Double) {
     init {
@@ -43,12 +48,13 @@ value class Seconds(val value: Double) {
     }
 }
 
+@Deprecated(
+    message = "Seconds is being replaced by Duration",
+    replaceWith = ReplaceWith("value.seconds"),
+    level = DeprecationLevel.WARNING,
+)
 val Double.seconds: Seconds
     get() = Seconds(this)
-
-fun Seconds.toMillis(): Long = (value * 1_000).toLong()
-
-fun Seconds.toNanos(): Long = (value * 1_000_000_000).toLong()
 
 @JvmInline
 value class ServoPosition(val value: Double) {
