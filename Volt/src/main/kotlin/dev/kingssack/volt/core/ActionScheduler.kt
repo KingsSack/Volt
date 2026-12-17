@@ -9,19 +9,22 @@ import dev.kingssack.volt.util.telemetry.ActionTracer
  *
  * @param dash the dashboard instance to send telemetry to, or null to dashboard telemetry
  */
-class ActionScheduler(private val dash: FtcDashboard? = FtcDashboard.getInstance()) {
+class ActionScheduler(
+    private val dash: FtcDashboard? = FtcDashboard.getInstance(),
+    private val tracer: ActionTracer = ActionTracer,
+) {
     private val activeActions = linkedSetOf<VoltAction>()
 
     /** Represents the result of scheduling an action. */
     sealed interface ScheduleResult {
         /** The action was scheduled successfully. */
-        object Scheduled : ScheduleResult
+        data object Scheduled : ScheduleResult
 
         /** The action was already completed and could not be scheduled. */
-        object AlreadyCompleted : ScheduleResult
+        data object AlreadyCompleted : ScheduleResult
 
         /** The action was already scheduled and could not be scheduled again. */
-        object AlreadyScheduled : ScheduleResult
+        data object AlreadyScheduled : ScheduleResult
     }
 
     /**
@@ -46,8 +49,15 @@ class ActionScheduler(private val dash: FtcDashboard? = FtcDashboard.getInstance
         activeActions.toList().forEach { tick(it, context) }
 
         // Write telemetry
-        context(packet) { ActionTracer.writePacket() }
+        context(packet) { tracer.writePacket() }
         dash?.sendTelemetryPacket(packet)
+    }
+
+    /** Cancels all active actions */
+    fun cancelAll() {
+        val toCancel = activeActions.toList()
+        activeActions.clear()
+        toCancel.forEach { it.cancel() }
     }
 
     private fun tick(
@@ -61,24 +71,15 @@ class ActionScheduler(private val dash: FtcDashboard? = FtcDashboard.getInstance
         action.preview(context.packet.fieldOverlay())
 
         // Tick the action and handle its state
-        val state =
-            try {
-                action.tick(context)
-            } catch (t: Throwable) {
-                throw t
-            }
+        val state = action.tick(context)
 
         // Handle completed actions
         if (state.isTerminal) complete(action)
     }
 
     private fun complete(action: VoltAction): Boolean {
-        // Ensure completed
         if (!action.state.value.isTerminal) return false
-
-        // Deactivate
-        activeActions.remove(action)
-        return true
+        return activeActions.remove(action)
     }
 }
 

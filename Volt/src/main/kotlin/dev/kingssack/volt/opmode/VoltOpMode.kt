@@ -13,18 +13,19 @@ import dev.kingssack.volt.core.ActionScheduler
 import dev.kingssack.volt.robot.Robot
 import dev.kingssack.volt.util.EventHandler
 import dev.kingssack.volt.util.VoltLogs
-import org.firstinspires.ftc.robotcore.external.Telemetry
-import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta
+import dev.kingssack.volt.util.telemetry.ActionTracer
 import java.lang.reflect.Constructor
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Modifier
+import org.firstinspires.ftc.robotcore.external.Telemetry
+import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta
 
 /**
  * Base class for Volt's OpModes
  *
  * @param R the [robot] type
  */
-abstract class VoltOpMode<R : Robot> {
+abstract class VoltOpMode<R : Robot>(tracer: ActionTracer = ActionTracer) {
     /** The robot instance. */
     protected abstract val robot: R
 
@@ -32,7 +33,7 @@ abstract class VoltOpMode<R : Robot> {
     protected val dash: FtcDashboard? = FtcDashboard.getInstance()
 
     /** The action scheduler for scheduling and managing actions. */
-    protected val scheduler = ActionScheduler(dash)
+    protected val scheduler = ActionScheduler(dash, tracer)
 
     /** The event handler for processing events and running actions. */
     protected val eventHandler = EventHandler()

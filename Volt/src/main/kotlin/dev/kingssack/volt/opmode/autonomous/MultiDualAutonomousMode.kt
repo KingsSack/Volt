@@ -3,8 +3,9 @@ package dev.kingssack.volt.opmode.autonomous
 import dev.kingssack.volt.opmode.VoltOpMode
 import dev.kingssack.volt.opmode.VoltOpModeMeta
 import dev.kingssack.volt.robot.Robot
-import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta
+import dev.kingssack.volt.util.telemetry.ActionTracer
 import java.lang.reflect.ParameterizedType
+import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta
 
 /**
  * A [DualAutonomousMode] that can be registered as multiple separate opmodes, one for each value of
@@ -13,7 +14,9 @@ import java.lang.reflect.ParameterizedType
  * @param E the enum to register separate opmodes for
  * @property variant the selected variant of [E]
  */
-abstract class MultiDualAutonomousMode<R : Robot, E : Enum<*>> : DualAutonomousMode<R>() {
+abstract class MultiDualAutonomousMode<R : Robot, E : Enum<*>>(
+    tracer: ActionTracer = ActionTracer,
+) : DualAutonomousMode<R>(tracer) {
     @Suppress("unused")
     object Register : Registrar() {
         override fun register(
@@ -38,7 +41,7 @@ abstract class MultiDualAutonomousMode<R : Robot, E : Enum<*>> : DualAutonomousM
                                 .setFlavor(OpModeMeta.Flavor.AUTONOMOUS)
                                 .setTransitionTarget(
                                     if (annotation.autoTransition == "") null
-                                    else annotation.autoTransition
+                                    else annotation.autoTransition,
                                 )
                                 .setSource(OpModeMeta.Source.EXTERNAL_LIBRARY)
                                 .build(),
@@ -51,7 +54,7 @@ abstract class MultiDualAutonomousMode<R : Robot, E : Enum<*>> : DualAutonomousM
                                 .setFlavor(OpModeMeta.Flavor.AUTONOMOUS)
                                 .setTransitionTarget(
                                     if (annotation.autoTransition == "") null
-                                    else annotation.autoTransition
+                                    else annotation.autoTransition,
                                 )
                                 .setSource(OpModeMeta.Source.EXTERNAL_LIBRARY)
                                 .build(),

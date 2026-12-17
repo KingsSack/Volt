@@ -9,6 +9,7 @@ import dev.kingssack.volt.util.buttons.AnalogHandler
 import dev.kingssack.volt.util.buttons.AnalogInput
 import dev.kingssack.volt.util.buttons.Button
 import dev.kingssack.volt.util.buttons.ButtonHandler
+import dev.kingssack.volt.util.telemetry.ActionTracer
 import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta
 
 /**
@@ -19,7 +20,10 @@ import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta
  */
 abstract class ManualMode<R : Robot>
 @JvmOverloads
-constructor(private val params: ManualParams = ManualParams()) : VoltOpMode<R>() {
+constructor(
+    tracer: ActionTracer = ActionTracer,
+    private val params: ManualParams = ManualParams(),
+) : VoltOpMode<R>(tracer) {
     @Suppress("unused")
     object Register : Registrar() {
         override fun register(

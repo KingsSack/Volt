@@ -5,6 +5,7 @@ import dev.kingssack.volt.opmode.VoltOpMode
 import dev.kingssack.volt.opmode.VoltOpModeMeta
 import dev.kingssack.volt.robot.Robot
 import dev.kingssack.volt.util.Event.AutonomousEvent
+import dev.kingssack.volt.util.telemetry.ActionTracer
 import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta
 
 /**
@@ -12,7 +13,8 @@ import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta
  *
  * @param R the type of robot
  */
-abstract class AutonomousMode<R : Robot> : VoltOpMode<R>() {
+abstract class AutonomousMode<R : Robot>(tracer: ActionTracer = ActionTracer) :
+    VoltOpMode<R>(tracer) {
     @Suppress("unused")
     object Register : Registrar() {
         override fun register(
