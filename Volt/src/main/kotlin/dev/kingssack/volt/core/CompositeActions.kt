@@ -22,19 +22,12 @@ sealed class CompositeAction(
 ) : VoltAction(name, timeout, ALLOW, tracer) {
     protected open var activeActions = mutableSetOf<VoltAction>()
 
-    override fun onCancel(wasRunning: Boolean, wasInterrupted: Boolean) {
-        cancelChildren()
-    }
-
-    override fun onTimeout() {
-        cancelChildren()
-    }
+    override fun onComplete(endState: ActionState.Ended, wasRunning: Boolean) = cancelChildren()
 
     protected fun cancelChildren() {
-        activeActions.forEach { action ->
-            activeActions.remove(action)
-            action.cancel()
-        }
+        val toCancel = activeActions.toList()
+        activeActions.clear()
+        toCancel.forEach { it.cancel() }
     }
 }
 
@@ -57,9 +50,6 @@ class Sequential(
     private var index = 0
 
     override fun onTick(context: ExecutionContext): ActionState {
-        // Handle completion
-        if (index >= actions.size) return Completed
-
         // Handle sequence
         val current = actions[index]
         if (!activeActions.contains(current)) {
@@ -85,7 +75,9 @@ class Sequential(
                 index++
             }
         }
-        return Running
+
+        // Complete when all actions have ended
+        return if (index >= actions.size) Completed else Running
     }
 
     override fun preview(fieldOverlay: Canvas) {
@@ -114,7 +106,6 @@ class Parallel(
     override var activeActions = actions.toMutableSet()
 
     override fun onTick(context: ExecutionContext): ActionState {
-        // Run children
         activeActions.toList().forEach { action ->
             when (val state = action.tick(context)) {
                 Completed -> activeActions.remove(action)
@@ -128,10 +119,8 @@ class Parallel(
                 else -> {}
             }
         }
-
-        // Handle completion
-        if (activeActions.isEmpty()) return Completed
-        return Running
+        // Complete when all actions have ended
+        return if (activeActions.isEmpty()) Completed else Running
     }
 
     override fun preview(fieldOverlay: Canvas) {
@@ -152,7 +141,7 @@ class Parallel(
  */
 class Race(
     actions: List<VoltAction>,
-    name: String = "Parallel",
+    name: String = "Race",
     timeout: Duration? = null,
     cancelOnPrematureEnd: Boolean = false,
     tracer: ActionTracer = ActionTracer,
@@ -160,10 +149,10 @@ class Race(
     override var activeActions = actions.toMutableSet()
 
     override fun onTick(context: ExecutionContext): ActionState {
-        // Run children
         activeActions.toList().forEach { action ->
             when (val state = action.tick(context)) {
                 Completed -> {
+                    // Complete when any action has completed
                     cancelChildren()
                     return Completed
                 }
@@ -177,12 +166,7 @@ class Race(
                 else -> {}
             }
         }
-
-        // Handle completion
-        if (activeActions.any { it.isTerminal } || activeActions.isEmpty()) {
-            return Completed
-        }
-        return Running
+        return if (activeActions.isEmpty()) Completed else Running
     }
 
     override fun preview(fieldOverlay: Canvas) {

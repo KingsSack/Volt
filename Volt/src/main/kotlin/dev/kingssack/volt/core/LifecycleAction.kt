@@ -47,15 +47,19 @@ internal class LifecycleAction(
         return if (done) Completed else Running
     }
 
-    override fun onTimeout() = onTimeout.invoke()
-
-    override fun onComplete(endState: ActionState.Ended) = runCleanupOnce()
-
-    override fun onCancel(wasRunning: Boolean, wasInterrupted: Boolean) {
-        if (wasRunning && !wasInterrupted) runCleanupOnce()
+    override fun onComplete(endState: ActionState.Ended, wasRunning: Boolean) {
+        when (endState) {
+            Completed -> runCleanupOnce()
+            TimedOut -> {
+                runCleanupOnce()
+                onTimeout()
+            }
+            Canceled -> if (wasRunning) runCleanupOnce()
+            else -> {}
+        }
     }
 
-    override fun onEnd(endState: ActionState.Ended) = end(this, endState)
+    override fun afterComplete(endState: ActionState.Ended) = end(this, endState)
 
     private fun runCleanupOnce() {
         if (!cleanedUp) {

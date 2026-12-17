@@ -7,12 +7,12 @@ import com.acmerobotics.roadrunner.ParallelAction
 import com.acmerobotics.roadrunner.RaceAction
 import com.acmerobotics.roadrunner.SequentialAction
 import dev.kingssack.volt.util.telemetry.ActionTracer
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /** How to handle conflicts between actions in an attachment. */
 enum class ConflictPolicy {
@@ -204,26 +204,21 @@ abstract class VoltAction(
         _state.value = endState
 
         try {
-            when (endState) {
-                Completed -> onComplete(endState)
-                Skipped -> onCancel(wasRunning)
-                TimedOut -> onTimeout()
-                Interrupted -> onCancel(wasRunning, true)
-                Canceled -> onCancel(wasRunning)
-                is Failed -> {
-                    try {
-                        onComplete(endState)
-                    } catch (e: Throwable) {
-                        (state.value as ActionState.Failed).error?.addSuppressed(e)
-                    }
+            if (endState is Failed) {
+                try {
+                    onComplete(endState, wasRunning)
+                } catch (e: Throwable) {
+                    (state.value as Failed).error?.addSuppressed(e)
                 }
+            } else {
+                onComplete(endState, wasRunning)
             }
         } finally {
             if (wasRunning) {
                 ended = TimeSource.Monotonic.markNow()
                 tracer.markEnded(endState)
             }
-            onEnd(endState)
+            afterComplete(endState)
         }
         return state.value
     }
@@ -240,17 +235,11 @@ abstract class VoltAction(
     /** Called every tick of the action. */
     protected abstract fun onTick(context: ExecutionContext): ActionState
 
-    /** Called when the action times out. */
-    protected open fun onTimeout() {}
-
     /** Called when the action completes, regardless of if it succeeded or failed. */
-    protected open fun onComplete(endState: ActionState.Ended) {}
-
-    /** Called when the action is canceled. */
-    protected open fun onCancel(wasRunning: Boolean, wasInterrupted: Boolean = false) {}
+    protected open fun onComplete(endState: ActionState.Ended, wasRunning: Boolean) {}
 
     /** Called when the action ends. */
-    protected open fun onEnd(endState: ActionState.Ended) {}
+    protected open fun afterComplete(endState: ActionState.Ended) {}
 }
 
 /** Cancels [action] and all of its child actions. */
@@ -294,10 +283,6 @@ fun Action.toVoltAction(
 
             override fun preview(fieldOverlay: Canvas) = inner.preview(fieldOverlay)
 
-            override fun onCancel(wasRunning: Boolean, wasInterrupted: Boolean) =
+            override fun onComplete(endState: ActionState.Ended, wasRunning: Boolean) =
                 cancelActionTree(inner)
-
-            override fun onTimeout() = cancelActionTree(inner)
-
-            override fun onComplete(endState: ActionState.Ended) = cancelActionTree(inner)
         }
