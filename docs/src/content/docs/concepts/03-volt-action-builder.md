@@ -11,14 +11,7 @@ It is used by the `then` function in [autonomous modes](../../guides/06-autonomo
 and [manual modes](../../guides/08-manual-mode)
 and the `voltAction` function in other classes (usually [Robots](../../guides/01-robots)).
 
-The builder collects actions into a list and produces a single `VoltAction` when built.
-
-:::note
-
-Every action added is automatically wrapped in a `TracedAction` for telemetry.
-See [Action Tracing](../04-action-tracing) to learn more.
-
-:::
+The builder DSL collects actions into a list and produces a single `VoltAction` when built.
 
 ## DSL Operators
 
