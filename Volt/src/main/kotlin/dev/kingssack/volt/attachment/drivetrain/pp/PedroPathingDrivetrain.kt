@@ -45,7 +45,7 @@ abstract class PedroPathingDrivetrain(
      * @return the action that follows the provided [path]
      */
     fun followPath(path: Path): VoltAction =
-        action(name = "Follow path to (${path.endPose().x()}, ${path.endPose().y()})") {
+        action("Follow path to (${path.endPose().x()}, ${path.endPose().y()})") {
             init { follower.follow(path) }
 
             until { follower.atParametricEnd() }
@@ -59,7 +59,7 @@ abstract class PedroPathingDrivetrain(
      */
     @JvmOverloads
     fun hold(hold: Pose = pose): VoltAction =
-        action(name = "Hold (${pose.x()}, ${pose.y()})") {
+        action("Hold (${hold.x()}, ${hold.y()})") {
             init { follower.hold(hold) }
         }
 

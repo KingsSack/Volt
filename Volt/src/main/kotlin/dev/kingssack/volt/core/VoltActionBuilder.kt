@@ -1,11 +1,11 @@
 package dev.kingssack.volt.core
 
-import com.acmerobotics.roadrunner.Action
 import com.acmerobotics.roadrunner.InstantAction
 import com.acmerobotics.roadrunner.SleepAction
 import dev.kingssack.volt.robot.Robot
 import dev.kingssack.volt.util.telemetry.ActionTracer
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 @DslMarker @Target(CLASS, TYPE) annotation class VoltActionDsl
 
@@ -30,18 +30,25 @@ internal constructor(
 ) {
     internal val actions = mutableListOf<VoltAction>()
 
-    private fun add(action: VoltAction) {
+    /** Adds [action] to the current sequence. */
+    fun add(action: VoltAction) {
         actions.add(action)
     }
 
-    /** Adds an [Action] to the current sequence. */
+    /** Adds a [VoltAction] to the current sequence. */
     operator fun VoltAction.unaryPlus() {
         add(this)
     }
 
-    /** Adds an [Action] that will run until [duration] has elapsed. */
+    /** Adds a [VoltAction] that runs until [duration] has elapsed to the current sequence. */
     fun wait(duration: Duration) =
-        add(SleepAction(duration.toDouble(SECONDS)).toVoltAction(name = "Wait $duration"))
+        add(
+            SleepAction(duration.toDouble(SECONDS))
+                .toVoltAction(name = "Wait $duration", tracer = tracer),
+        )
+
+    /** @see wait */
+    fun wait(seconds: Double) = wait(seconds.seconds)
 
     /**
      * Adds a parallel block of actions that will run simultaneously and completes after all actions
@@ -100,7 +107,10 @@ internal constructor(
      */
     @JvmOverloads
     fun instant(name: String = "Instant", block: ActionCallbackScope.() -> Unit) {
-        add(InstantAction { ActionCallbackScope.block() }.toVoltAction(name))
+        add(
+            InstantAction { ActionCallbackScope.block() }
+                .toVoltAction(name = name, tracer = tracer),
+        )
     }
 
     /**
@@ -110,7 +120,7 @@ internal constructor(
      */
     @JvmOverloads
     fun lifecycle(name: String = "Action", block: LifecycleActionBuilder.() -> Unit) {
-        add(LifecycleActionBuilder().apply(block).build(name))
+        add(LifecycleActionBuilder().apply(block).build(name = name, tracer = tracer))
     }
 
     /** Adds a custom [LifecycleAction] implementation. */
@@ -124,7 +134,7 @@ internal constructor(
         lifecycle(name, block)
 
     private fun extractActions(block: VoltActionBuilder.() -> Unit) =
-        VoltActionBuilder(name).apply(block).actions
+        VoltActionBuilder(name = name, tracer = tracer).apply(block).actions
 
     internal fun build(): VoltAction =
         Sequential(actions, name, timeout, cancelOnPrematureEnd, tracer)
@@ -148,10 +158,10 @@ fun voltAction(
     block: VoltActionBuilder.() -> Unit,
 ) =
     VoltActionBuilder(
-        name,
-        timeout,
-        cancelOnPrematureEnd,
-        tracer,
-    )
-    .apply(block)
-    .build()
+            name,
+            timeout,
+            cancelOnPrematureEnd,
+            tracer,
+        )
+        .apply(block)
+        .build()

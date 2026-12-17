@@ -6,8 +6,8 @@ import dev.kingssack.volt.core.VoltAction
 import dev.kingssack.volt.util.ServoPosition
 import dev.kingssack.volt.util.pos
 import dev.kingssack.volt.util.telemetry.ActionTracer
-import org.firstinspires.ftc.robotcore.external.Telemetry
 import kotlin.math.abs
+import org.firstinspires.ftc.robotcore.external.Telemetry
 
 /**
  * [ServoAttachment] is an [Attachment] that controls a [servo].
@@ -44,7 +44,7 @@ constructor(
     fun goTo(target: ServoPosition): VoltAction {
         val tolerance = 0.01
 
-        return action(name = "Go to position $target") {
+        return action("Go to position $target") {
             init {
                 servo.position = target.value
             }

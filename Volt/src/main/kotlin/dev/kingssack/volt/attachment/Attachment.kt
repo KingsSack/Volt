@@ -96,8 +96,7 @@ constructor(
             "Attachment $name is not ready. Current state: ${state.value}"
         }
 
-    /** The attachment's currently active actions */
-    val activeActions = mutableSetOf<VoltAction>()
+    private val activeActions = mutableSetOf<VoltAction>()
 
     /** Whether the attachment has any active actions */
     val active

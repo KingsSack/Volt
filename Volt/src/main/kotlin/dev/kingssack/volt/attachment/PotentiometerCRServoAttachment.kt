@@ -43,7 +43,7 @@ open class PotentiometerCRServoAttachment(
 
         var reversing = false
 
-        return action(name = "Go to voltage $target at power $power") {
+        return action("Go to voltage $target at power $power") {
             init {
                 reversing = target.value < potentiometer.voltage
                 crServo.power = if (reversing) -power.value else power.value

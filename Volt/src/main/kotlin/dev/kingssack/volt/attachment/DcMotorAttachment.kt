@@ -9,8 +9,8 @@ import dev.kingssack.volt.util.Ticks
 import dev.kingssack.volt.util.power
 import dev.kingssack.volt.util.telemetry.ActionTracer
 import dev.kingssack.volt.util.ticks
-import org.firstinspires.ftc.robotcore.external.Telemetry
 import kotlin.time.Duration
+import org.firstinspires.ftc.robotcore.external.Telemetry
 
 /**
  * [DcMotorAttachment] is an Attachment that controls a [motor].
@@ -24,9 +24,7 @@ import kotlin.time.Duration
  *   attachment
  * @param tracer the action tracer to trace actions created by this attachment
  */
-open class DcMotorAttachment
-@JvmOverloads
-constructor(
+open class DcMotorAttachment(
     name: String,
     protected val motor: DcMotor,
     private val idlePower: Power,
@@ -93,7 +91,7 @@ constructor(
      * @return a [VoltAction] to reset the motor's encoder
      */
     fun reset(): VoltAction =
-        action(name = "Reset motor") {
+        action("Reset motor") {
             init {
                 motor.mode = DcMotor.RunMode.STOP_AND_RESET_ENCODER
                 motor.mode = DcMotor.RunMode.RUN_USING_ENCODER
@@ -109,7 +107,7 @@ constructor(
     fun goTo(power: Power, position: Ticks, timeout: Duration? = null): VoltAction {
         require(position.value in minPosition.value..maxPosition.value)
 
-        return action(name = "Go to ${position.value} at ${power.value}") {
+        return action("Go to ${position.value} at ${power.value}") {
             this.timeout = timeout
 
             init {
@@ -142,7 +140,8 @@ constructor(
     }
 
     /** @see goTo */
-    fun goTo(power: Double, position: Int) = goTo(power.power, position.ticks)
+    fun goTo(power: Double, position: Int, timeout: Duration? = null) =
+        goTo(power.power, position.ticks, timeout)
 
     context(telemetry: Telemetry)
     override fun update() {
@@ -161,7 +160,7 @@ constructor(
     }
 
     @Deprecated(
-        "Use isActive and ConflictPolicy to manage state instead",
+        message = "Use active and ConflictPolicy to manage state instead",
         level = DeprecationLevel.WARNING,
     )
     override fun stop() {

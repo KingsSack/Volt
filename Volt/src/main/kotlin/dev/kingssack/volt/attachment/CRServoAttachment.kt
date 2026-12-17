@@ -8,9 +8,9 @@ import dev.kingssack.volt.core.VoltAction
 import dev.kingssack.volt.util.Power
 import dev.kingssack.volt.util.power
 import dev.kingssack.volt.util.telemetry.ActionTracer
-import org.firstinspires.ftc.robotcore.external.Telemetry
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import org.firstinspires.ftc.robotcore.external.Telemetry
 
 /**
  * [CRServoAttachment] is an [Attachment] that controls a [crServo].
@@ -43,7 +43,7 @@ constructor(
     fun runFor(power: Power, duration: Duration): VoltAction {
         val runtime = ElapsedTime()
 
-        return action(name = "Run for $duration at power ${power.value}") {
+        return action("Run for $duration at power ${power.value}") {
             init {
                 runtime.reset()
                 setPower(power)
@@ -65,7 +65,7 @@ constructor(
      */
     @Deprecated(
         message = "Use runFor() instead",
-        replaceWith = ReplaceWith("runFor(power, seconds)"),
+        replaceWith = ReplaceWith("runFor(power, duration)"),
         level = DeprecationLevel.WARNING,
     )
     fun moveFor(power: Power, duration: Duration): VoltAction = runFor(power, duration)
@@ -104,6 +104,11 @@ constructor(
     fun start(power: Power): VoltAction = runAt(power)
 
     /** @see start */
+    @Deprecated(
+        message = "Use runAt() instead",
+        replaceWith = ReplaceWith("runAt(power)"),
+        level = DeprecationLevel.WARNING,
+    )
     fun start(power: Double) = runAt(power)
 
     protected fun setPower(power: Power) {
@@ -118,7 +123,7 @@ constructor(
     }
 
     @Deprecated(
-        "Use isActive and ConflictPolicy to manage state instead",
+        message = "Use active and ConflictPolicy to manage state instead",
         level = DeprecationLevel.WARNING,
     )
     override fun stop() {
