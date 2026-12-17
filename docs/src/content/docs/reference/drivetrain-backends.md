@@ -15,11 +15,11 @@ If you have not added a drivetrain yet, start with
 
 ## Quick comparison
 
-| Factor | RoadRunner | PedroPathing |
-| --- | --- | --- |
-| Drivetrain support | Mecanum, tank | Mecanum, swerve |
-| Motion style | Pose-based trajectories | Path-based lines, splines, and path chains |
-| Choose this if | You already use RoadRunner or need tank support | You already use PedroPathing or need swerve support |
+| Factor             | RoadRunner                                      | PedroPathing                                        |
+|--------------------|-------------------------------------------------|-----------------------------------------------------|
+| Drivetrain support | Mecanum, tank                                   | Mecanum, swerve                                     |
+| Motion style       | Pose-based trajectories                         | Path-based lines, splines, and path chains          |
+| Choose this if     | You already use RoadRunner or need tank support | You already use PedroPathing or need swerve support |
 
 If you already have one backend tuned and working, keep using it.
 
@@ -53,7 +53,7 @@ there.
 - `turnTo(from: Pose2d, to: Degrees)`
 - `turn(from: Pose2d, radians: Radians)`
 - `turn(from: Pose2d, degrees: Degrees)`
-- `trajectory(from: Pose2d, block: TrajectoryActionBuilder.() -> TrajectoryActionBuilder)`
+- `trajectory(from: Pose2d, name: String, block: TrajectoryActionBuilder.() -> TrajectoryActionBuilder)`
 
 ### PedroPathing
 

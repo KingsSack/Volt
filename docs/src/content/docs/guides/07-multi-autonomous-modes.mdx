@@ -55,7 +55,7 @@ public class Park extends DualAutonomousMode<Robot> {
     }
     
     public Park() {
-        blackboard.put("allianceColor", getColor()); // Save color to the blackboard
+        getBlackboard().put("allianceColor", getColor()); // Save color to the blackboard
     }
 }
 ```
@@ -87,7 +87,7 @@ class Park : MultiAutonomousMode<DrivetrainRobot<PinpointMecanumPedroPathingDriv
 
     override val robot = DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain>(
         hardwareMap,
-        MecanumDriveWithPP(
+        PinpointMecanumPedroPathingDrivetrain(
             hardwareMap,
             PinpointConfig { },
             MecanumConfig { },
@@ -197,7 +197,7 @@ class Park : MultiDualAutonomousMode<DrivetrainRobot<PinpointMecanumPedroPathing
 
     override val robot = DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain>(
         hardwareMap,
-        MecanumDriveWithPP(
+        PinpointMecanumPedroPathingDrivetrain(
             hardwareMap,
             PinpointConfig { },
             MecanumConfig { },
@@ -274,7 +274,7 @@ public class Park extends MultiDualAutonomousMode<DrivetrainRobot<PinpointMecanu
     private Path path = Paths.line(getInitial(), end).linear(getInitial(), end);
     
     public Park() {
-        blackboard.put("allianceColor", getColor()); // Save color to the blackboard
+        getBlackboard().put("allianceColor", getColor()); // Save color to the blackboard
         
         then(Start.INSTANCE, builder -> {
             builder.unaryPlus(getRobot().getDrivetrain().followPath(path));
