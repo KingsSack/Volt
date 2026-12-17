@@ -156,7 +156,7 @@ The builder has three main parts:
 
 - **`init`**: This block runs **once** when the action begins. Use it for setup tasks, like setting a motor's target position or moving a servo.
 - **`until`**: This block runs **until it returns `true`**. The main logic of your action goes here. Return `false` to continue the action, or `true` to complete the action.
-- **`cleanup`**: This block runs **once** after the [action](../../01-actions) completes or is canceled, but not if it is interrupted or times out. Use it to reset hardware to a safe state, like turning off a motor.
+- **`cleanup`**: This block runs **once** after the [action](../../concepts/01-actions) completes, is canceled, or times out, but not if it is skipped or interrupted. Use it to reset hardware to a safe state, like turning off a motor.
 
 The builder also has the ability to add and handle a timeout:
 
@@ -175,7 +175,6 @@ Let's create `open()` and `close()` actions for the `Claw`:
 <TabItem label="Kotlin">
 
 ```kotlin {11-23}
-import com.acmerobotics.roadrunner.Action
 import com.qualcomm.robotcore.hardware.Servo
 import dev.kingssack.volt.attachment.Attachment
 import dev.kingssack.volt.core.ConflictPolicy
