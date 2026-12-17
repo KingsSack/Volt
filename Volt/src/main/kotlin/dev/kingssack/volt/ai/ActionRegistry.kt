@@ -20,7 +20,7 @@ import kotlin.reflect.full.valueParameters
  * parameter validation and type conversion when executing actions.
  */
 class ActionRegistry(private val providers: List<Any>) {
-    val actions: Map<String, AITool> = buildMap {
+    val actions: Map<String, Tool> = buildMap {
         providers.forEach { provider ->
             provider::class
                 .memberFunctions
@@ -33,7 +33,7 @@ class ActionRegistry(private val providers: List<Any>) {
                     val schema = buildInputSchema(function)
 
                     val definition =
-                        AITool(
+                        Tool(
                             name = annotation.name,
                             description = annotation.description,
                             parameters = schema,
