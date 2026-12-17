@@ -56,7 +56,9 @@ abstract class VoltOpMode<R : Robot>(tracer: ActionTracer = ActionTracer) {
     }
 
     /** Optional code to run when the op mode ends. */
-    open fun end() {}
+    open fun end() {
+        scheduler.cancelAll()
+    }
 
     /** Used to get hardware instances. */
     protected val hardwareMap: HardwareMap = OpModeInfoHolder.hardwareMap!!
