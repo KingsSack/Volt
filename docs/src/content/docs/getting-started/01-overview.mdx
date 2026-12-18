@@ -32,12 +32,12 @@ Volt allows you to write complex robot behaviors as highly readable, composable 
 
 ```kotlin
 // A quick taste of Volt's Action DSL in Kotlin
-val scoreSample = voltAction {
+val scoreSample = voltAction(name = "Score Sample") {
     +intake.grab()
     +lift.toHighBasket()
-    wait(0.5)
+    wait(0.5.seconds)
     +outtake.drop()
-    parallel {
+    parallel(name = "Recover") {
         +lift.toHome()
         +drivetrain.followPath(line(initialPose, end).constant(end))
     }

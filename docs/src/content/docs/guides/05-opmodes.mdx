@@ -22,8 +22,8 @@ This goal is accomplished using [Events](../../concepts/02-events).
 
 ## Defining [Events](../../concepts/02-events)
 
-In both [AutonomousModes](../06-autonomous-mode) and [ManualModes](../08-manual-mode)
-[Events](../../concepts/02-events) are defined using the `then` method:
+In both [autonomous modes](../06-autonomous-mode) and [manual modes](../08-manual-mode)
+[events](../../concepts/02-events) are defined using the `then` method:
 
 <Tabs syncKey="language">
 
@@ -45,8 +45,8 @@ then(Event, (builder, param) -> { /* Build an Action */ });
 
 </Tabs>
 
-The `then` method pairs [Events](../../concepts/02-events) with a [VoltActionBuilder](../../concepts/03-volt-action-builder).
-In this builder, you can build simple or complex sequences of [Actions](../../concepts/01-actions)
+The `then` method pairs [events](../../concepts/02-events) with a [Volt Action Builder](../../concepts/03-volt-action-builder).
+In this builder, you can build simple or complex sequences of [actions](../../concepts/01-actions)
 from the ones defined in your [Attachments](../02-attachments) and [Robots](../01-robots).
 
 ## Adding Metadata
@@ -57,7 +57,7 @@ The `VoltOpModeMeta` annotation has three parameters:
 
 - `name: String`: The only required parameter. Specifies the name that will appear on the Driver Station app.
 - `group: String`: Specifies the group that will appear on the Driver Station app. Defaults to `OpModeMeta.DefaultGroup` which shows up as "$$$$$$$".
-- `autoTransition: String`: Specifies the [ManualMode](../08-manual-mode) that an [AutonomousMode](../06-autonomous-mode) will automatically transition to on completion.
+- `autoTransition: String`: Specifies the [`ManualMode`](../08-manual-mode) that an [`AutonomousMode`](../06-autonomous-mode) will automatically transition to on completion.
 
 ## Next Steps
 

@@ -10,10 +10,10 @@ import com.qualcomm.robotcore.hardware.*
 import dev.kingssack.volt.attachment.Attachment
 import dev.kingssack.volt.attachment.AttachmentState
 import dev.kingssack.volt.util.telemetry.ActionTracer
+import java.lang.reflect.Modifier
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.firstinspires.ftc.robotcore.external.Telemetry
-import java.lang.reflect.Modifier
 
 /** Ignores automatic attachment registration. */
 @Target(AnnotationTarget.FIELD)
@@ -32,7 +32,9 @@ sealed interface RobotState {
 }
 
 /** Represents a robot with attachments. */
-open class Robot(
+open class Robot
+@JvmOverloads
+constructor(
     private val hardwareMap: HardwareMap,
     private val tracer: ActionTracer = ActionTracer,
 ) {

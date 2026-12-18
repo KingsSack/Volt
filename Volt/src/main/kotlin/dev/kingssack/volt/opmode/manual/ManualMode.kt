@@ -9,6 +9,7 @@ import dev.kingssack.volt.util.buttons.AnalogHandler
 import dev.kingssack.volt.util.buttons.AnalogInput
 import dev.kingssack.volt.util.buttons.Button
 import dev.kingssack.volt.util.buttons.ButtonHandler
+import dev.kingssack.volt.util.telemetry.ActionTracer
 import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta
 
 /**
@@ -17,8 +18,12 @@ import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta
  * @param R the robot type
  * @property params the configuration object for manual control
  */
-abstract class ManualMode<R : Robot>(private val params: ManualParams = ManualParams()) :
-    VoltOpMode<R>() {
+abstract class ManualMode<R : Robot>
+@JvmOverloads
+constructor(
+    tracer: ActionTracer = ActionTracer,
+    private val params: ManualParams = ManualParams(),
+) : VoltOpMode<R>(tracer) {
     @Suppress("unused")
     object Register : Registrar() {
         override fun register(
@@ -53,6 +58,11 @@ abstract class ManualMode<R : Robot>(private val params: ManualParams = ManualPa
     /** Bind a [ManualEvent] to a [block]. */
     protected infix fun <P> ManualEvent<P>.then(block: VoltActionBuilder.(P) -> Unit) {
         eventHandler.bind(this, block)
+    }
+
+    /** Bind a [ManualEvent] to a [block]. */
+    protected infix fun ManualEvent<Unit>.then(block: VoltActionBuilder.() -> Unit) {
+        eventHandler.bind(this) { block() }
     }
 
     /** Create a combo event with [buttons] */

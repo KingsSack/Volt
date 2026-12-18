@@ -5,6 +5,7 @@ import dev.kingssack.volt.opmode.VoltOpMode
 import dev.kingssack.volt.opmode.VoltOpModeMeta
 import dev.kingssack.volt.robot.Robot
 import dev.kingssack.volt.util.Event.AutonomousEvent
+import dev.kingssack.volt.util.telemetry.ActionTracer
 import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta
 
 /**
@@ -12,7 +13,8 @@ import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta
  *
  * @param R the type of robot
  */
-abstract class AutonomousMode<R : Robot> : VoltOpMode<R>() {
+abstract class AutonomousMode<R : Robot>(tracer: ActionTracer = ActionTracer) :
+    VoltOpMode<R>(tracer) {
     @Suppress("unused")
     object Register : Registrar() {
         override fun register(
@@ -30,7 +32,7 @@ abstract class AutonomousMode<R : Robot> : VoltOpMode<R>() {
                             .setFlavor(OpModeMeta.Flavor.AUTONOMOUS)
                             .setTransitionTarget(
                                 if (annotation.autoTransition == "") null
-                                else annotation.autoTransition
+                                else annotation.autoTransition,
                             )
                             .setSource(OpModeMeta.Source.EXTERNAL_LIBRARY)
                             .build(),
@@ -43,5 +45,10 @@ abstract class AutonomousMode<R : Robot> : VoltOpMode<R>() {
     /** Bind an [AutonomousEvent] to a [block]. */
     protected infix fun <P> AutonomousEvent<P>.then(block: VoltActionBuilder.(P) -> Unit) {
         eventHandler.bind(this, block)
+    }
+
+    /** Bind an [AutonomousEvent] to a [block]. */
+    protected infix fun AutonomousEvent<Unit>.then(block: VoltActionBuilder.() -> Unit) {
+        eventHandler.bind(this) { block() }
     }
 }

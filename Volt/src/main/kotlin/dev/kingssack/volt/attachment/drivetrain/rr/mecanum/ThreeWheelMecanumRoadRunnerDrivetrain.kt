@@ -13,7 +13,9 @@ import dev.kingssack.volt.integrations.rr.localizer.ThreeDeadWheelLocalizer
  * @param params the drive parameters
  * @param localizerParams the localizer parameters
  */
-class ThreeWheelMecanumRoadRunnerDrivetrain(
+class ThreeWheelMecanumRoadRunnerDrivetrain
+@JvmOverloads
+constructor(
     hardwareMap: HardwareMap,
     pose: Pose2d = Pose2d(Vector2d(0.0, 0.0), 0.0),
     params: DriveParams = DriveParams(),

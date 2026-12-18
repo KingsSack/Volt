@@ -23,7 +23,9 @@ import dev.kingssack.volt.attachment.drivetrain.pp.PedroPathingDrivetrain
  * @param poseFactory the pose factory to use
  * @param initialPose the robot's initial pose
  */
-class OctoQuadSwervePedroPathingDrivetrain(
+class OctoQuadSwervePedroPathingDrivetrain
+@JvmOverloads
+constructor(
     hardwareMap: HardwareMap,
     localizerConfig: OctoQuadConfig,
     drivetrainConfig: SwerveConfig,

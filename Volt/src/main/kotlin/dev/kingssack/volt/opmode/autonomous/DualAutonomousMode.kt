@@ -1,10 +1,9 @@
 package dev.kingssack.volt.opmode.autonomous
 
-import com.pedropathing.api.PoseFactory
-import com.pedropathing.math.Pose
 import dev.kingssack.volt.opmode.VoltOpMode
 import dev.kingssack.volt.opmode.VoltOpModeMeta
 import dev.kingssack.volt.robot.Robot
+import dev.kingssack.volt.util.telemetry.ActionTracer
 import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta
 
 /**
@@ -12,7 +11,8 @@ import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta
  *
  * @property color the selected alliance color
  */
-abstract class DualAutonomousMode<R : Robot> : AutonomousMode<R>() {
+abstract class DualAutonomousMode<R : Robot>(tracer: ActionTracer = ActionTracer) :
+    AutonomousMode<R>(tracer) {
     @Suppress("unused")
     object Register : Registrar() {
         override fun register(
@@ -38,7 +38,7 @@ abstract class DualAutonomousMode<R : Robot> : AutonomousMode<R>() {
                             .setFlavor(OpModeMeta.Flavor.AUTONOMOUS)
                             .setTransitionTarget(
                                 if (annotation.autoTransition == "") null
-                                else annotation.autoTransition
+                                else annotation.autoTransition,
                             )
                             .setSource(OpModeMeta.Source.EXTERNAL_LIBRARY)
                             .build(),
@@ -59,7 +59,7 @@ abstract class DualAutonomousMode<R : Robot> : AutonomousMode<R>() {
                             .setFlavor(OpModeMeta.Flavor.AUTONOMOUS)
                             .setTransitionTarget(
                                 if (annotation.autoTransition == "") null
-                                else annotation.autoTransition
+                                else annotation.autoTransition,
                             )
                             .setSource(OpModeMeta.Source.EXTERNAL_LIBRARY)
                             .build(),

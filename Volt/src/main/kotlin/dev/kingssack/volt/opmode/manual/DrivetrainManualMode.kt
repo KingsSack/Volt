@@ -6,6 +6,7 @@ import dev.kingssack.volt.attachment.drivetrain.Drivetrain
 import dev.kingssack.volt.robot.DrivetrainRobot
 import dev.kingssack.volt.util.Event.ManualEvent.Change
 import dev.kingssack.volt.util.buttons.AnalogInput
+import dev.kingssack.volt.util.telemetry.ActionTracer
 
 /**
  * A [ManualMode] that defines events for controlling a [DrivetrainRobot].
@@ -19,9 +20,10 @@ import dev.kingssack.volt.util.buttons.AnalogInput
  * @property rx the rotation input from the gamepad
  */
 abstract class DrivetrainManualMode<T : Drivetrain, R : DrivetrainRobot<T>>(
+    tracer: ActionTracer = ActionTracer,
     private val params: DrivetrainControlsParams = DrivetrainControlsParams(),
     manualParams: ManualParams = ManualParams(),
-) : ManualMode<R>(manualParams) {
+) : ManualMode<R>(tracer, manualParams) {
     /**
      * Configuration object for drivetrain control.
      *

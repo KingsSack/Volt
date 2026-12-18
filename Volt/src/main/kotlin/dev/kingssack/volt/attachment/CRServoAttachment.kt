@@ -1,11 +1,15 @@
 package dev.kingssack.volt.attachment
 
-import com.acmerobotics.roadrunner.Action
 import com.qualcomm.robotcore.hardware.CRServo
 import com.qualcomm.robotcore.hardware.DcMotorSimple
 import com.qualcomm.robotcore.util.ElapsedTime
+import dev.kingssack.volt.core.ConflictPolicy
+import dev.kingssack.volt.core.VoltAction
 import dev.kingssack.volt.util.Power
-import dev.kingssack.volt.util.Seconds
+import dev.kingssack.volt.util.power
+import dev.kingssack.volt.util.telemetry.ActionTracer
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import org.firstinspires.ftc.robotcore.external.Telemetry
 
 /**
@@ -14,64 +18,116 @@ import org.firstinspires.ftc.robotcore.external.Telemetry
  * @param name the name of the attachment
  * @param crServo the cr servo to control
  * @param direction the direction of the cr servo
+ * @param defaultConflictPolicy the default [ConflictPolicy] to use for actions created by this
+ *   attachment
+ * @param tracer the action tracer to trace actions created by this attachment
  */
-open class CRServoAttachment(
+open class CRServoAttachment
+@JvmOverloads
+constructor(
     name: String,
     protected val crServo: CRServo,
     direction: DcMotorSimple.Direction = DcMotorSimple.Direction.FORWARD,
-) : Attachment(name) {
+    defaultConflictPolicy: ConflictPolicy = INTERRUPT,
+    tracer: ActionTracer = ActionTracer,
+) : Attachment(name, defaultConflictPolicy, tracer) {
     init {
         crServo.direction = direction
     }
 
     /**
-     * Move for a specified amount of [seconds] and a specified [power].
+     * Run for a specified [duration] and a specified [power].
      *
-     * @return an action to move the [crServo] for a certain amount of time
+     * @return a [VoltAction] to run the cr servo for [duration] at [power]
      */
-    fun moveFor(power: Power, seconds: Seconds): Action {
+    fun runFor(power: Power, duration: Duration): VoltAction {
         val runtime = ElapsedTime()
 
-        return action {
+        return action("Run for $duration at power ${power.value}") {
             init {
-                requireReady()
                 runtime.reset()
                 setPower(power)
             }
 
-            loop { runtime.seconds() >= seconds.value }
+            until { runtime.seconds() >= duration.toDouble(SECONDS) }
 
-            cleanup { stop() }
+            cleanup { setPower(0.0.power) }
         }
     }
 
-    /** @see moveFor */
-    fun moveFor(power: Double, seconds: Double) = moveFor(Power(power), Seconds(seconds))
+    /** @see runFor */
+    fun runFor(power: Double, seconds: Double) = runFor(power.power, seconds.seconds)
 
     /**
-     * Start moving the cr servo at a specified [power].
+     * Run for a specified [duration] and a specified [power].
      *
-     * @return an action to start moving the cr servo
+     * @return a [VoltAction] to run the cr servo for [duration] at [power]
      */
-    fun start(power: Power): Action = action {
-        init { setPower(power) }
-    }
+    @Deprecated(
+        message = "Use runFor() instead",
+        replaceWith = ReplaceWith("runFor(power, duration)"),
+        level = DeprecationLevel.WARNING,
+    )
+    fun moveFor(power: Power, duration: Duration): VoltAction = runFor(power, duration)
+
+    /** @see moveFor */
+    @Deprecated(
+        message = "Use runFor() instead",
+        replaceWith = ReplaceWith("runFor(power, seconds)"),
+        level = DeprecationLevel.WARNING,
+    )
+    fun moveFor(power: Double, seconds: Double) = runFor(power, seconds)
+
+    /**
+     * Run the cr servo at a specified [power].
+     *
+     * @return a [VoltAction] to run the cr servo at [power]
+     */
+    fun runAt(power: Power): VoltAction =
+        action("Run at power ${power.value}") {
+            init { setPower(power) }
+        }
+
+    /** @see runAt */
+    fun runAt(power: Double) = runAt(power.power)
+
+    /**
+     * Run the cr servo at a specified [power].
+     *
+     * @return a [VoltAction] to run the cr servo at [power]
+     */
+    @Deprecated(
+        message = "Use runAt() instead",
+        replaceWith = ReplaceWith("runAt(power)"),
+        level = DeprecationLevel.WARNING,
+    )
+    fun start(power: Power): VoltAction = runAt(power)
 
     /** @see start */
-    fun start(power: Double) = start(Power(power))
+    @Deprecated(
+        message = "Use runAt() instead",
+        replaceWith = ReplaceWith("runAt(power)"),
+        level = DeprecationLevel.WARNING,
+    )
+    fun start(power: Double) = runAt(power)
 
-    private fun setPower(power: Power) {
+    protected fun setPower(power: Power) {
         crServo.power = power.value
     }
 
     context(telemetry: Telemetry)
     override fun update() {
+        // Update telemetry
         super.update()
         telemetry.addData("Power", crServo.power)
     }
 
+    @Deprecated(
+        message = "Use active and ConflictPolicy to manage state instead",
+        level = DeprecationLevel.WARNING,
+    )
     override fun stop() {
-        setPower(Power(0.0))
-        setState(AttachmentState.Idle)
+        super.stop()
+        setPower(0.0.power)
     }
 }

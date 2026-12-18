@@ -5,14 +5,14 @@ description: Learn to create your first Autonomous Mode with Volt.
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-An `AutonomousMode` is a [VoltOpMode](../05-opmodes) that allows you to perform [Actions](../../concepts/01-actions) autonomously.
+An `AutonomousMode` is a [VoltOpMode](../05-opmodes) that allows you to perform [actions](../../concepts/01-actions) autonomously.
 
 ## Steps
 
 :::tip[Prerequisites]
 
 This guide assumes you've [created a Robot class](../01-robots), [created an Attachment class](../02-attachments), [learned about the structure of Volt OpModes](../05-opmodes), and understand 
-[Actions](../../concepts/01-actions).
+[actions](../../concepts/01-actions).
 
 :::
 
@@ -63,17 +63,21 @@ public class ExampleAuto extends AutonomousMode<MyRobot> {
 
 ### 2. Define an Event
 
-By default `AutonomousMode`s only have one event: `Start`, which is triggered when the play button is pressed on the Driver Station.
+By default there are three autonomous [events](../../concepts/02-events):
+
+1. `Start`
+2. `First(condition: () -> Boolean)`
+3. `When(condition: () -> Boolean)`
 
 Events are defined with the `then` function, which takes an event and a lambda with a [VoltActionBuilder](../../concepts/03-volt-action-builder) as the receiver.
 
-On `Start`, we'll open the claw, then close the claw and score at the same time. We'll repeat this sequence three times:
+When the [OpMode](../05-opmodes) begins, we'll open the claw, then close the claw and score at the same time. We'll repeat this sequence three times:
 
 <Tabs syncKey="language">
 
 <TabItem label="Kotlin">
 
-```kotlin {7-18}
+```kotlin {8-19}
 import dev.kingssack.volt.opmode.autonomous.AutonomousMode
 import dev.kingssack.volt.util.Event.AutonomousEvent.Start
 
@@ -82,10 +86,12 @@ class ExampleAuto : AutonomousMode<MyRobot>() {
 
     init {
         Start then {
-            repeat(3)  {
-                +robot.claw.open() // Add an action to the sequence
+            repeat(3) {
+                // Add an action to the sequence
+                +robot.claw.open()
     
-                parallel { // Run these actions at the same time
+                parallel(name = "Close claw and score") {
+                    // Run these actions at the same time
                     +robot.claw.close()
                     +robot.score()
                 }
@@ -99,10 +105,11 @@ class ExampleAuto : AutonomousMode<MyRobot>() {
 
 <TabItem label="Java">
 
-```java {16-26}
+```java {17-30}
 import dev.kingssack.volt.opmode.autonomous.AutonomousMode;
 import dev.kingssack.volt.util.Event.AutonomousEvent.Start;
 import kotlin.Unit;
+import org.jetbrains.annotations.NotNull;
 
 public class ExampleAuto extends AutonomousMode<MyRobot> {
     @NotNull MyRobot robot = new MyRobot(getHardwareMap());
@@ -115,13 +122,16 @@ public class ExampleAuto extends AutonomousMode<MyRobot> {
     public ExampleAuto() {
         super();
 
-        then(Start.INSTANCE, (builder, param) -> {
+        then(Start.INSTANCE, builder -> {
             for (int i = 0; i < 3; i++) {
-                builder.unaryPlus(robot.getClaw().open()); // Add an action to the sequence
+                // Add an action to the sequence
+                builder.unaryPlus(robot.getClaw().open());
 
-                builder.parallel(() -> { // Run these actions at the same time
-                    builder.unaryPlus(robot.getClaw().close());
-                    builder.unaryPlus(robot.score());
+                builder.parallel("Close Claw and Score", builder1 -> {
+                    // Run these actions at the same time
+                    builder1.unaryPlus(robot.getClaw().close());
+                    builder1.unaryPlus(robot.score());
+                    return Unit.INSTANCE;
                 });
             }
             return Unit.INSTANCE;
@@ -138,6 +148,12 @@ public class ExampleAuto extends AutonomousMode<MyRobot> {
 
 Add the `@VoltOpModeMeta` annotation to the class definition. Without this annotation, the OpMode will not be registered and will not appear on the Driver Station.
 
+:::note
+
+See [Volt OpModes](../05-opmodes) for a more detailed explanation of `@VoltOpModeMeta`.
+
+:::
+
 <Tabs syncKey="language">
 
 <TabItem label="Kotlin">
@@ -147,7 +163,7 @@ import dev.kingssack.volt.opmode.VoltOpModeMeta
 import dev.kingssack.volt.opmode.autonomous.AutonomousMode
 import dev.kingssack.volt.util.Event.AutonomousEvent.Start
 
-@VoltOpModeMeta("Example Auto", "Examples")
+@VoltOpModeMeta(name = "Example Auto", group = "Examples")
 class ExampleAuto : AutonomousMode<MyRobot>() {
     override val robot = MyRobot(hardwareMap)
 
@@ -156,7 +172,7 @@ class ExampleAuto : AutonomousMode<MyRobot>() {
             repeat(3) {
                 +robot.claw.open()
         
-                parallel {
+                parallel(name = "Close claw and score") {
                     +robot.claw.close()
                     +robot.score()
                 }
@@ -170,13 +186,14 @@ class ExampleAuto : AutonomousMode<MyRobot>() {
 
 <TabItem label="Java">
 
-```java {6}
+```java {7}
 import dev.kingssack.volt.opmode.VoltOpModeMeta;
 import dev.kingssack.volt.opmode.autonomous.AutonomousMode;
 import dev.kingssack.volt.util.Event.AutonomousEvent.Start;
 import kotlin.Unit;
+import org.jetbrains.annotations.NotNull;
 
-@VoltOpModeMeta("Example Auto", "Examples")
+@VoltOpModeMeta(name = "Example Auto", group = "Examples")
 public class ExampleAuto extends AutonomousMode<MyRobot> {
     @NotNull MyRobot robot = new MyRobot(getHardwareMap());
 
@@ -188,13 +205,14 @@ public class ExampleAuto extends AutonomousMode<MyRobot> {
     public ExampleAuto() {
         super();
 
-        then(Start.INSTANCE, (builder, param) -> {
+        then(Start.INSTANCE, builder -> {
             for (int i = 0; i < 3; i++) {
                 builder.unaryPlus(robot.getClaw().open());
 
-                builder.parallel(() -> {
-                    builder.unaryPlus(robot.getClaw().close());
-                    builder.unaryPlus(robot.score());
+                builder.parallel("Close claw and score", builder1 -> {
+                    builder1.unaryPlus(robot.getClaw().close());
+                    builder1.unaryPlus(robot.score());
+                    return Unit.INSTANCE;
                 });
             }
             return Unit.INSTANCE;
@@ -220,7 +238,7 @@ import dev.kingssack.volt.opmode.VoltOpModeMeta
 import dev.kingssack.volt.opmode.autonomous.AutonomousMode
 import dev.kingssack.volt.util.Event.AutonomousEvent.Start
 
-@VoltOpModeMeta("Example Auto", "Examples")
+@VoltOpModeMeta(name = "Example Auto", group = "Examples")
 class ExampleAuto : AutonomousMode<MyRobot>() {
     override val robot = MyRobot(hardwareMap)
 
@@ -229,7 +247,7 @@ class ExampleAuto : AutonomousMode<MyRobot>() {
             repeat(3) {
                 +robot.claw.open()
 
-                parallel {
+                parallel(name = "Close claw and score") {
                     +robot.claw.close()
                     +robot.score()
                 }
@@ -250,8 +268,9 @@ import dev.kingssack.volt.opmode.VoltOpModeMeta;
 import dev.kingssack.volt.opmode.autonomous.AutonomousMode;
 import dev.kingssack.volt.util.Event.AutonomousEvent.Start;
 import kotlin.Unit;
+import org.jetbrains.annotations.NotNull;
 
-@VoltOpModeMeta("Example Auto", "Examples")
+@VoltOpModeMeta(name = "Example Auto", group = "Examples")
 public class ExampleAuto extends AutonomousMode<MyRobot> {
     @NotNull MyRobot robot = new MyRobot(getHardwareMap());
 
@@ -263,13 +282,14 @@ public class ExampleAuto extends AutonomousMode<MyRobot> {
     public ExampleAuto() {
         super();
 
-        then(Start.INSTANCE, (builder, param) -> {
+        then(Start.INSTANCE, builder -> {
             for (int i = 0; i < 3; i++) {
                 builder.unaryPlus(robot.getClaw().open());
 
-                builder.parallel(() -> {
-                    builder.unaryPlus(robot.getClaw().close());
-                    builder.unaryPlus(robot.score());
+                builder.parallel("Close claw and score", builder1 -> {
+                    builder1.unaryPlus(robot.getClaw().close());
+                    builder1.unaryPlus(robot.score());
+                    return Unit.INSTANCE;
                 });
             }
             return Unit.INSTANCE;
@@ -285,6 +305,6 @@ public class ExampleAuto extends AutonomousMode<MyRobot> {
 ## Next Steps
 
 - [Learn about multi-variant Autonomous Modes](../07-multi-autonomous-modes)
-- [Create a ManualMode](../08-manual-mode) to control you [Robot](../01-robots) with gamepads
+- [Create a ManualMode](../08-manual-mode) to control your [Robot](../01-robots) with gamepads
 - [Learn more about Events](../../concepts/02-events)
 - [Learn more about the VoltActionBuilder](../../concepts/03-volt-action-builder)

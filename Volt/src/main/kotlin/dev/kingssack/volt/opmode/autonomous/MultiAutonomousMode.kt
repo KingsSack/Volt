@@ -3,8 +3,9 @@ package dev.kingssack.volt.opmode.autonomous
 import dev.kingssack.volt.opmode.VoltOpMode
 import dev.kingssack.volt.opmode.VoltOpModeMeta
 import dev.kingssack.volt.robot.Robot
-import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta
+import dev.kingssack.volt.util.telemetry.ActionTracer
 import java.lang.reflect.ParameterizedType
+import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta
 
 /**
  * An [AutonomousMode] that can be registered as multiple separate op modes, one for each value of
@@ -13,7 +14,8 @@ import java.lang.reflect.ParameterizedType
  * @param E the enum to register separate op modes for
  * @property variant the selected variant of [E]
  */
-abstract class MultiAutonomousMode<R : Robot, E : Enum<*>> : AutonomousMode<R>() {
+abstract class MultiAutonomousMode<R : Robot, E : Enum<*>>(tracer: ActionTracer = ActionTracer) :
+    AutonomousMode<R>(tracer) {
     @Suppress("unused")
     object Register : Registrar() {
         override fun register(
@@ -40,7 +42,7 @@ abstract class MultiAutonomousMode<R : Robot, E : Enum<*>> : AutonomousMode<R>()
                                     .setFlavor(OpModeMeta.Flavor.AUTONOMOUS)
                                     .setTransitionTarget(
                                         if (annotation.autoTransition == "") null
-                                        else annotation.autoTransition
+                                        else annotation.autoTransition,
                                     )
                                     .setSource(OpModeMeta.Source.EXTERNAL_LIBRARY)
                                     .build(),

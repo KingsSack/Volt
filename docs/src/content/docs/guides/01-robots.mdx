@@ -21,7 +21,7 @@ This guide assumes you've successfully [installed Volt](../../getting-started/02
 
 ### 1. Create Your `Robot` Class
 
-First, create a new class that inherits from the abstract `Robot` class.
+First, create a new class that inherits from the `Robot` class.
 This class requires an FTC `HardwareMap` to be passed to its constructor.
 
 <Tabs syncKey="language">
@@ -108,20 +108,18 @@ class MyRobot(hardwareMap: HardwareMap) : Robot(hardwareMap) {
 
 Java does not support these helper methods, so it has to use `hardwareMap.get()`.
 
-```java {5-9, 13-14}
+```java {5-6, 10-12}
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import dev.kingssack.volt.robot.Robot;
 
 public class MyRobot extends Robot {
-    // Motors
-    private final DcMotor motor1;
-
     // Sensors
     private final IMU imu;
 
     public MyRobot(HardwareMap hardwareMap) {
         super(hardwareMap);
-        motor1 = hardwareMap.get(DcMotor.class, "m1");
+        // Motor
+        DcMotor motor1 = hardwareMap.get(DcMotor.class, "m1");
         imu = hardwareMap.get(IMU.class, "imu");
     }
 }
@@ -142,14 +140,20 @@ Let's add an attachment to control our `DcMotor`:
 
 <TabItem label="Kotlin">
 
-```kotlin {6-7}
+```kotlin {6-13}
 class MyRobot(hardwareMap: HardwareMap) : Robot(hardwareMap) {
     private val motor1 by motor("m1")
 
     private val imu by imu("imu")
 
     // Attachments
-    val exampleAttachment = DcMotorAttachment("Example", motor1, 0.5, 1000)
+    val exampleAttachment =
+        DcMotorAttachment(
+            name = "Example",
+            motor = motor1,
+            idlePower = 0.5.power,
+            maxPosition = 1000.ticks,
+        )
 }
 ```
 
@@ -157,10 +161,8 @@ class MyRobot(hardwareMap: HardwareMap) : Robot(hardwareMap) {
 
 <TabItem label="Java">
 
-```java {6-7} {13-20}
+```java {4-5} {11-16}
 public class MyRobot extends Robot {
-    private final DcMotor motor1;
-
     private final IMU imu;
 
     // Attachments
@@ -168,15 +170,13 @@ public class MyRobot extends Robot {
 
     public MyRobot(HardwareMap hardwareMap) {
         super(hardwareMap);
-        motor1 = hardwareMap.get(DcMotor.class, "m1");
+        DcMotor motor1 = hardwareMap.get(DcMotor.class, "m1");
         imu = hardwareMap.get(IMU.class, "imu");
         exampleAttachment = new DcMotorAttachment(
                 "Example",
                 motor1,
                 0.5,
-                1000,
-                0,
-                DcMotorSimple.Direction.FORWARD
+                1000
         );
     }
 }
@@ -192,8 +192,7 @@ The `Robot` class manages its state through a `StateFlow` of type `RobotState`.
 This allows you to reactively observe the robot's status from your OpModes. The possible states are:
 
 - `Initializing`: The `Robot` has not finished initializing.
-- `Initialized`: The `Robot` has finished initializing, and all [Attachments](../02-attachments) have been discovered.
-- `Idle`: No [Attachments](../02-attachments) are busy.
+- `Idle`: The `Robot` is initialized and no [Attachments](../02-attachments) are busy.
 - `Running`: At least one [Attachment](../02-attachments) reports that it is busy.
 - `Fault(val error: Throwable)`: An error has occurred.
 
@@ -203,8 +202,8 @@ The `update()` method is called every tick while an [OpMode](../05-opmodes) is r
 
 ### 6. Adding [Actions](../../concepts/01-actions)
 
-The `Robot` class can also declare [Actions](../../concepts/01-actions) using the [VoltActionBuilder](../../concepts/03-volt-action-builder).
-These can be complex sequences controlling your [Actions](../../concepts/01-actions) or anything else.
+The `Robot` class can also declare [actions](../../concepts/01-actions) using the [VoltActionBuilder](../../concepts/03-volt-action-builder).
+These can be complex sequences combining your [actions](../../concepts/01-actions) or anything else.
 
 For example let's add a `score` sequence:
 
@@ -212,19 +211,28 @@ For example let's add a `score` sequence:
 
 <TabItem label="Kotlin">
 
-```kotlin {8-12}
+```kotlin {14-21}
 class MyRobot(hardwareMap: HardwareMap) : Robot(hardwareMap) {
     private val motor1 by motor("m1")
 
     private val imu by imu("imu")
 
-    val exampleAttachment = DcMotorAttachment("Example", motor1, 0.5, 1000)
+    val exampleAttachment =
+        DcMotorAttachment(
+            name = "Example",
+            motor = motor1,
+            idlePower = 0.5.power,
+            maxPosition = 1000.ticks,
+        )
 
     // Actions
-    fun score() = voltAction {
-        +exampleAttachment.goTo(0.6, 200)
-        +exampleAttachment.goTo(0.5, 0)
-    }
+    fun score() =
+        voltAction(name = "Score") {
+            // Moves motor1 to 200 ticks at 60% power
+            +exampleAttachment.goTo(0.6.power, 200.ticks)
+            // Moves motor1 to 0 ticks at 50% power
+            +exampleAttachment.goTo(0.5.power, 0.ticks)
+        }
 }
 ```
 
@@ -232,7 +240,7 @@ class MyRobot(hardwareMap: HardwareMap) : Robot(hardwareMap) {
 
 <TabItem label="Java">
 
-```java {22-29}
+```java {20-29}
 public class MyRobot extends Robot {
     private final DcMotor motor1;
 
@@ -248,16 +256,16 @@ public class MyRobot extends Robot {
                 "Example",
                 motor1,
                 0.5,
-                1000,
-                0,
-                DcMotorSimple.Direction.FORWARD
+                1000
         );
     }
 
     // Actions
-    public Action score() {
-        return VoltActionBuilderKt.voltAction(builder -> {
+    public VoltAction score() {
+        return VoltActionBuilderKt.voltAction("Score", builder -> {
+            // Moves motor1 to 200 ticks and 60% power
             builder.unaryPlus(exampleAttachment.goTo(0.6, 200));
+            // Moves motor1 to 0 ticks at 50% power
             builder.unaryPlus(exampleAttachment.goTo(0.5, 0));
             return Unit.INSTANCE;
         });
@@ -278,21 +286,30 @@ public class MyRobot extends Robot {
 ```kotlin
 package org.firstinspires.ftc.teamcode.robot
 
+import com.qualcomm.robotcore.hardware.HardwareMap
 import dev.kingssack.volt.attachment.DcMotorAttachment
 import dev.kingssack.volt.core.voltAction
 import dev.kingssack.volt.robot.Robot
-import com.qualcomm.robotcore.hardware.HardwareMap
+import dev.kingssack.volt.util.power
+import dev.kingssack.volt.util.ticks
 
 class MyRobot(hardwareMap: HardwareMap) : Robot(hardwareMap) {
     private val motor1 by motor("m1")
     private val imu by imu("imu")
 
-    val exampleAttachment = DcMotorAttachment("Example", motor1, 0.5, 1000)
+    val exampleAttachment =
+        DcMotorAttachment(
+            name = "Example",
+            motor = motor1,
+            idlePower = 0.5.power,
+            maxPosition = 1000.ticks,
+        )
 
-    fun score() = voltAction {
-        +exampleAttachment.goTo(0.6, 200)
-        +exampleAttachment.goTo(0.5, 0)
-    }
+    fun score() =
+        voltAction(name = "Score") {
+            +exampleAttachment.goTo(0.6.power, 200.ticks)
+            +exampleAttachment.goTo(0.5.power, 0.ticks)
+        }
 }
 ```
 
@@ -303,38 +320,34 @@ class MyRobot(hardwareMap: HardwareMap) : Robot(hardwareMap) {
 ```java
 package org.firstinspires.ftc.teamcode.robot;
 
-import com.acmerobotics.roadrunner.Action;  
-import com.qualcomm.robotcore.hardware.DcMotor;  
-import com.qualcomm.robotcore.hardware.DcMotorSimple;  
-import com.qualcomm.robotcore.hardware.HardwareMap;  
-import dev.kingssack.volt.attachment.DcMotorAttachment;  
-import dev.kingssack.volt.core.VoltActionBuilder;  
-import dev.kingssack.volt.core.VoltActionBuilderKt;  
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.IMU;
+import dev.kingssack.volt.attachment.DcMotorAttachment;
+import dev.kingssack.volt.core.VoltAction;
+import dev.kingssack.volt.core.VoltActionBuilderKt;
 import dev.kingssack.volt.robot.Robot;
 import kotlin.Unit;
 
 public class MyRobot extends Robot {
-    private final DcMotor motor1;
     private final IMU imu;
 
     public final DcMotorAttachment exampleAttachment;
 
     public MyRobot(HardwareMap hardwareMap) {
         super(hardwareMap);
-        motor1 = hardwareMap.get(DcMotor.class, "m1");
+        DcMotor motor1 = hardwareMap.get(DcMotor.class, "m1");
         imu = hardwareMap.get(IMU.class, "imu");
         exampleAttachment = new DcMotorAttachment(
                 "Example",
                 motor1,
                 0.5,
-                1000,
-                0,
-                DcMotorSimple.Direction.FORWARD
+                1000
         );
     }
 
-    public Action score() {
-        return VoltActionBuilderKt.voltAction(builder -> {
+    public VoltAction score() {
+        return VoltActionBuilderKt.voltAction("Score", builder -> {
             builder.unaryPlus(exampleAttachment.goTo(0.6, 200));
             builder.unaryPlus(exampleAttachment.goTo(0.5, 0));
             return Unit.INSTANCE;

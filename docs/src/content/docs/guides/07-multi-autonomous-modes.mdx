@@ -55,7 +55,7 @@ public class Park extends DualAutonomousMode<Robot> {
     }
     
     public Park() {
-        blackboard.put("allianceColor", getColor()); // Save color to the blackboard
+        getBlackboard().put("allianceColor", getColor()); // Save color to the blackboard
     }
 }
 ```
@@ -82,27 +82,29 @@ enum class StartingPosition {
     RIGHT,
 }
 
-class Park : MultiAutonomousMode<DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain>>, StartingPosition>() {
+class Park : MultiAutonomousMode<DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain>, StartingPosition>() {
+    private val poseFactory = PoseFactory.degrees()
+
     override val robot = DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain>(
         hardwareMap,
-        MecanumDriveWithPP(
+        PinpointMecanumPedroPathingDrivetrain(
             hardwareMap,
             PinpointConfig { },
             MecanumConfig { },
             Foresight(ForesightConfig { }),
-            PoseFactory.degrees()
+            poseFactory,
         ),
     )
 
-    private val START_LEFT = robot.drivetrain.poseFactory.of(12.0, 60.0, 270.0)
-    private val START_RIGHT = robot.drivetrain.poseFactory.of(12.0, 66.0, 270.0)
+    private val startLeft = poseFactory.of(12.0, 60.0, 270.0)
+    private val startRight = poseFactory.of(12.0, 66.0, 270.0)
 
     // Get initial pose
-    private val initialPose = if (variant == StartingPosition.LEFT) START_LEFT else START_RIGHT
+    private val initial = if (variant == StartingPosition.LEFT) startLeft else startRight
 
-    private val endPose = robot.drivetrain.poseFactory.of(12.0, 36.0, 270.0)
+    private val end = poseFactory.of(12.0, 36.0, 270.0)
 
-    private val path = line(initialPose, endPose).linear(startPose, endPose)
+    private val path = line(initial, end).linear(initial, end)
     
     init {
         Start then {
@@ -122,6 +124,8 @@ public class Park extends MultiAutonomousMode<DrivetrainRobot<PinpointMecanumPed
         LEFT,
         RIGHT
     }
+
+    private final @NotNull PoseFactory poseFactory = PoseFactory.degrees();
     
     private final @NotNull DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain> robot =
             new DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain>(
@@ -131,36 +135,34 @@ public class Park extends MultiAutonomousMode<DrivetrainRobot<PinpointMecanumPed
                             new PinpointConfig(c -> { }),
                             new MecanumConfig(c -> { }),
                             new Foresight(new ForesightConfig(c -> { })),
-                            PoseFactory.degrees()
+                            poseFactory
                     )
             );
     
     @Override
-    protected @NotNull DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain>> getRobot() {
+    protected @NotNull DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain> getRobot() {
         return robot;
     }
 
-    private PoseFactory poseFactory = getRobot().getDrivetrain().getPoseFactory();
-
-    private Pose START_LEFT = poseFactory.of(12.0, 60.0, 270.0);
-    private Pose START_RIGHT = poseFactory.of(12.0, 66.0, 270.0);
+    private Pose startLeft = poseFactory.of(12.0, 60.0, 270.0);
+    private Pose startRight = poseFactory.of(12.0, 66.0, 270.0);
 
     // Get initial Pose
-    private Pose getInitialPose() {
+    private Pose getInitial() {
         if (getVariant().equals(StartingPosition.LEFT)) {
-            return START_LEFT;
+            return startLeft;
         }
         else {
-            return START_RIGHT;
+            return startRight;
         }
     };
 
-    private Pose endPose = poseFactory.of(12.0, 36.0, 270.0);
+    private Pose end = poseFactory.of(12.0, 36.0, 270.0);
 
-    private Path path = Paths.line(getInitialPose(), endPose).linear(getInitialPose(), endPose);
+    private Path path = Paths.line(getInitial(), end).linear(getInitial(), end);
     
     public Park() {
-        then(Start.INSTANCE, (builder, param) -> {
+        then(Start.INSTANCE, builder -> {
             builder.unaryPlus(getRobot().getDrivetrain().followPath(path));
             return Unit.INSTANCE;
         });
@@ -190,27 +192,29 @@ enum class StartingPosition {
     RIGHT,
 }
 
-class Park : MultiDualAutonomousMode<DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain>>, StartingPosition>() {
+class Park : MultiDualAutonomousMode<DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain>, StartingPosition>() {
+    private val poseFactory = PoseFactory.degrees()
+
     override val robot = DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain>(
         hardwareMap,
-        MecanumDriveWithPP(
+        PinpointMecanumPedroPathingDrivetrain(
             hardwareMap,
             PinpointConfig { },
             MecanumConfig { },
             Foresight(ForesightConfig { }),
-            PoseFactory.degrees()
+            poseFactory,
         ),
     )
 
-    private val START_LEFT = robot.drivetrain.poseFactory.of(12.0, 60.0, 270.0)
-    private val START_RIGHT = robot.drivetrain.poseFactory.of(12.0, 66.0, 270.0)
+    private val startLeft = poseFactory.of(12.0, 60.0, 270.0)
+    private val startRight = poseFactory.of(12.0, 66.0, 270.0)
 
     // Get initial pose
-    private val initialPose = if (variant == StartingPosition.LEFT) START_LEFT else START_RIGHT
+    private val initial = if (variant == StartingPosition.LEFT) startLeft else startRight
 
-    private val endPose = robot.drivetrain.poseFactory.of(12.0, 36.0, 270.0)
+    private val end = poseFactory.of(12.0, 36.0, 270.0)
 
-    private val path = line(initialPose, endPose).linear(startPose, endPose)
+    private val path = line(initial, end).linear(initial, end)
     
     init {
         blackboard["allianceColor"] = color // Save color to the blackboard
@@ -227,11 +231,13 @@ class Park : MultiDualAutonomousMode<DrivetrainRobot<PinpointMecanumPedroPathing
 <TabItem label="Java">
 
 ```java
-public class Park extends MultiDualAutonomousMode<DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain>>, StartingPosition> {
+public class Park extends MultiDualAutonomousMode<DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain>, StartingPosition> {
     enum StartingPosition {
         LEFT,
         RIGHT
     }
+
+    private final @NotNull PoseFactory poseFactory = PoseFactory.degrees();
     
     private final @NotNull DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain> robot =
             new DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain>(
@@ -241,38 +247,36 @@ public class Park extends MultiDualAutonomousMode<DrivetrainRobot<PinpointMecanu
                             new PinpointConfig(c -> { }),
                             new MecanumConfig(c -> { }),
                             new Foresight(new ForesightConfig(c -> { })),
-                            PoseFactory.degrees()
+                            poseFactory
                     )
             );
 
     @Override
-    protected @NotNull DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain>> getRobot() {
+    protected @NotNull DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain> getRobot() {
         return robot;
     }
 
-    private PoseFactory poseFactory = getRobot().getDrivetrain().getPoseFactory();
-
-    private Pose START_LEFT = poseFactory.of(12.0, 60.0, 270.0);
-    private Pose START_RIGHT = poseFactory.of(12.0, 66.0, 270.0);
+    private Pose startLeft = poseFactory.of(12.0, 60.0, 270.0);
+    private Pose startRight = poseFactory.of(12.0, 66.0, 270.0);
 
     // Get initial Pose
-    private Pose getInitialPose() {
+    private Pose getInitial() {
         if (getVariant().equals(StartingPosition.LEFT)) {
-            return START_LEFT;
+            return startLeft;
         }
         else {
-            return START_RIGHT;
+            return startRight;
         }
     };
 
-    private Pose endPose = poseFactory.of(12.0, 36.0, 270.0);
+    private Pose end = poseFactory.of(12.0, 36.0, 270.0);
 
-    private Path path = Paths.line(getInitialPose(), endPose).linear(getInitialPose(), endPose);
+    private Path path = Paths.line(getInitial(), end).linear(getInitial(), end);
     
     public Park() {
-        blackboard.put("allianceColor", getColor()); // Save color to the blackboard
+        getBlackboard().put("allianceColor", getColor()); // Save color to the blackboard
         
-        then(Start.INSTANCE, (builder, param) -> {
+        then(Start.INSTANCE, builder -> {
             builder.unaryPlus(getRobot().getDrivetrain().followPath(path));
             return Unit.INSTANCE;
         });
@@ -286,6 +290,6 @@ public class Park extends MultiDualAutonomousMode<DrivetrainRobot<PinpointMecanu
 
 ## Next Steps
 
-- [Create a ManualMode](../08-manual-mode) to control you [Robot](../01-robots) with gamepads
+- [Create a ManualMode](../08-manual-mode) to control your [Robot](../01-robots) with gamepads
 - [Learn more about Events](../../concepts/02-events)
 - [Learn more about the VoltActionBuilder](../../concepts/03-volt-action-builder)

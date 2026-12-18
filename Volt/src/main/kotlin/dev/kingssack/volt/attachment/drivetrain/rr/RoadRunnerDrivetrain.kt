@@ -1,20 +1,28 @@
 package dev.kingssack.volt.attachment.drivetrain.rr
 
-import com.acmerobotics.roadrunner.*
+import com.acmerobotics.roadrunner.AccelConstraint
+import com.acmerobotics.roadrunner.Pose2d
+import com.acmerobotics.roadrunner.PoseVelocity2d
+import com.acmerobotics.roadrunner.Rotation2d
+import com.acmerobotics.roadrunner.TrajectoryActionBuilder
+import com.acmerobotics.roadrunner.TurnConstraints
+import com.acmerobotics.roadrunner.Vector2d
+import com.acmerobotics.roadrunner.VelConstraint
 import com.acmerobotics.roadrunner.ftc.LazyHardwareMapImu
 import com.acmerobotics.roadrunner.ftc.throwIfModulesAreOutdated
 import com.qualcomm.hardware.lynx.LynxModule
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.qualcomm.robotcore.hardware.VoltageSensor
-import dev.kingssack.volt.annotations.VoltAction
 import dev.kingssack.volt.attachment.drivetrain.Drivetrain
-import dev.kingssack.volt.util.Degrees
+import dev.kingssack.volt.core.toVoltAction
 import dev.kingssack.volt.integrations.rr.localizer.RoadRunnerLocalizer
+import dev.kingssack.volt.util.Degrees
 import dev.kingssack.volt.util.Radians
+import dev.kingssack.volt.util.radians
 import dev.kingssack.volt.util.toRadians
-import org.firstinspires.ftc.robotcore.external.Telemetry
 import java.util.*
+import org.firstinspires.ftc.robotcore.external.Telemetry
 
 /**
  * A RoadRunner [Drivetrain].
@@ -72,79 +80,6 @@ abstract class RoadRunnerDrivetrain<T : Any>(
     abstract fun driveActionBuilder(beginPose: Pose2d): TrajectoryActionBuilder
 
     /**
-     * Strafe from [from] to [to].
-     *
-     * @return the action
-     */
-    @VoltAction(name = "Strafe To", "Strafe the robot to a certain position")
-    fun strafeTo(from: Pose2d, to: Vector2d): Action = driveActionBuilder(from).strafeTo(to).build()
-
-    /**
-     * Strafe from [from] to [to].
-     *
-     * @return the action
-     */
-    @VoltAction(name = "Strafe To Linear Heading", "Strafe the robot to a certain pose")
-    fun strafeToLinearHeading(from: Pose2d, to: Pose2d): Action =
-        driveActionBuilder(from).strafeToLinearHeading(to.position, to.heading).build()
-
-    /**
-     * Spline from [from] to [to] with [tangent].
-     *
-     * @return the action
-     */
-    @VoltAction(name = "Spline To", "Follow a spline to a certain pose")
-    fun splineTo(from: Pose2d, to: Vector2d, tangent: Rotation2d): Action =
-        driveActionBuilder(from).splineTo(to, tangent).build()
-
-    /**
-     * Spline from [from] to [to] with [tangent].
-     *
-     * @return the action
-     */
-    @VoltAction(name = "Spline To Linear Heading", "Follow a spline to a certain pose")
-    fun splineToLinearHeading(from: Pose2d, to: Pose2d, tangent: Rotation2d): Action =
-        driveActionBuilder(from).splineToLinearHeading(to, tangent).build()
-
-    /**
-     * Turn from [from] to [to].
-     *
-     * @return the action
-     */
-    @VoltAction(name = "Turn To Radians", "Turn the robot to a certain heading in radians")
-    fun turnTo(from: Pose2d, to: Radians): Action =
-        driveActionBuilder(from).turnTo(to.value).build()
-
-    /**
-     * Turn from [from] to [to].
-     *
-     * @return the action
-     */
-    @VoltAction(name = "Turn To Degrees", "Turn the robot to a certain heading in degrees")
-    fun turnTo(from: Pose2d, to: Degrees): Action =
-        driveActionBuilder(from).turnTo(to.toRadians().value).build()
-
-    /**
-     * Turn a certain number of [radians].
-     *
-     * @param from the starting pose
-     * @return the action
-     */
-    @VoltAction(name = "Turn Radians", "Turn the robot a certain number of radians")
-    fun turn(from: Pose2d, radians: Radians): Action =
-        driveActionBuilder(from).turn(radians.value).build()
-
-    /**
-     * Turn a certain number of [degrees].
-     *
-     * @param from the starting pose
-     * @return the action
-     */
-    @VoltAction(name = "Turn Degrees", "Turn the robot a certain number of degrees")
-    fun turn(from: Pose2d, degrees: Degrees): Action =
-        driveActionBuilder(from).turn(degrees.toRadians().value).build()
-
-    /**
      * Build a trajectory action.
      *
      * @param from the starting pose
@@ -152,10 +87,84 @@ abstract class RoadRunnerDrivetrain<T : Any>(
      */
     fun trajectory(
         from: Pose2d = localizer.pose,
+        name: String = "Trajectory from $from",
         block: TrajectoryActionBuilder.() -> TrajectoryActionBuilder,
-    ): Action {
-        return driveActionBuilder(from).block().build()
-    }
+    ) = driveActionBuilder(from).block().build().toVoltAction(name)
+
+    /**
+     * Strafe from [from] to [to].
+     *
+     * @return the action
+     */
+    fun strafeTo(from: Pose2d, to: Vector2d) = trajectory(from, "Strafe to $to") { strafeTo(to) }
+
+    /**
+     * Strafe from [from] to [to].
+     *
+     * @return the action
+     */
+    fun strafeToLinearHeading(from: Pose2d, to: Pose2d) =
+        trajectory(from, "Strafe to $to") { strafeToLinearHeading(to.position, to.heading) }
+
+    /**
+     * Spline from [from] to [to] with [tangent].
+     *
+     * @return the action
+     */
+    fun splineTo(from: Pose2d, to: Vector2d, tangent: Rotation2d) =
+        trajectory(from, "Spline to $to with tangent $tangent") {
+            splineTo(to, tangent)
+        }
+
+    /**
+     * Spline from [from] to [to] with [tangent].
+     *
+     * @return the action
+     */
+    fun splineToLinearHeading(from: Pose2d, to: Pose2d, tangent: Rotation2d) =
+        trajectory(from, "Spline to $to with tangent $tangent") {
+            splineToLinearHeading(to, tangent)
+        }
+
+    /**
+     * Turn from [from] to [to].
+     *
+     * @return the action
+     */
+    fun turnTo(from: Pose2d, to: Radians) =
+        trajectory(from, "Turn to ${to.value} radians") { turnTo(to.value) }
+
+    /** @see turnTo */
+    fun turnTo(from: Pose2d, radians: Double) = turnTo(from, radians.radians)
+
+    /**
+     * Turn from [from] to [to].
+     *
+     * @return the action
+     */
+    fun turnTo(from: Pose2d, to: Degrees) =
+        trajectory(from, "Turn to ${to.value} degrees") { turnTo(to.toRadians().value) }
+
+    /**
+     * Turn a certain number of [radians].
+     *
+     * @param from the starting pose
+     * @return the action
+     */
+    fun turn(from: Pose2d, radians: Radians) =
+        trajectory(from, "Turn ${radians.value} radians") { turn(radians.value) }
+
+    /** @see turn */
+    fun turn(from: Pose2d, radians: Double) = turn(from, radians.radians)
+
+    /**
+     * Turn a certain number of [degrees].
+     *
+     * @param from the starting pose
+     * @return the action
+     */
+    fun turn(from: Pose2d, degrees: Degrees) =
+        trajectory(from, "Turn ${degrees.value} degrees") { turn(degrees.toRadians().value) }
 
     context(telemetry: Telemetry)
     override fun update() {

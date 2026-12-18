@@ -13,11 +13,14 @@ import dev.kingssack.volt.integrations.rr.localizer.TwoDeadWheelLocalizer
  * @param params the drive parameters
  * @param localizerParams the localizer parameters
  */
-class TwoWheelMecanumRoadRunnerDrivetrain(
+class TwoWheelMecanumRoadRunnerDrivetrain
+@JvmOverloads
+constructor(
     hardwareMap: HardwareMap,
     pose: Pose2d = Pose2d(Vector2d(0.0, 0.0), 0.0),
     params: DriveParams = DriveParams(),
-    localizerParams: TwoDeadWheelLocalizer.LocalizerParams = TwoDeadWheelLocalizer.LocalizerParams(),
+    localizerParams: TwoDeadWheelLocalizer.LocalizerParams =
+        TwoDeadWheelLocalizer.LocalizerParams(),
 ) : MecanumRoadRunnerDrivetrain(hardwareMap, params) {
     override val localizer =
         TwoDeadWheelLocalizer(hardwareMap, lazyImu.get(), params.inPerTick, pose, localizerParams)

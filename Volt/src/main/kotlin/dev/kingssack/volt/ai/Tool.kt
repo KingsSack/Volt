@@ -3,7 +3,7 @@ package dev.kingssack.volt.ai
 import com.acmerobotics.roadrunner.Action
 import kotlinx.serialization.json.JsonObject
 
-data class AITool(
+data class Tool(
     val name: String,
     val description: String,
     val parameters: JsonObject,
