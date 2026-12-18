@@ -4,6 +4,7 @@ import dev.kingssack.volt.attachment.drivetrain.Drivetrain
 import dev.kingssack.volt.robot.DrivetrainRobot
 import dev.kingssack.volt.util.Event.ManualEvent.Tap
 import dev.kingssack.volt.util.buttons.Button
+import dev.kingssack.volt.util.telemetry.ActionTracer
 import java.util.*
 
 /**
@@ -15,10 +16,11 @@ import java.util.*
  * @param manualParams the configuration object for manual control
  */
 abstract class AdvancedDrivetrainManualMode<T : Drivetrain, R : DrivetrainRobot<T>>(
+    private val tracer: ActionTracer = ActionTracer,
     private val params: SpeedModesParams = SpeedModesParams(),
     drivetrainControlsParams: DrivetrainControlsParams = DrivetrainControlsParams(),
     manualParams: ManualParams = ManualParams(),
-) : DrivetrainManualMode<T, R>(drivetrainControlsParams, manualParams) {
+) : DrivetrainManualMode<T, R>(tracer, drivetrainControlsParams, manualParams) {
     /**
      * Configuration object for speed modes.
      *
@@ -48,7 +50,7 @@ abstract class AdvancedDrivetrainManualMode<T : Drivetrain, R : DrivetrainRobot<
                 SpeedMode.NORMAL to params.normal,
                 SpeedMode.PRECISE to params.precise,
                 SpeedMode.SLOW to params.slow,
-            )
+            ),
         )
 
     init {
